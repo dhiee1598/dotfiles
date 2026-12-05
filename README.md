@@ -39,7 +39,7 @@ Choose **Hyprland** on the login screen. Keep the repository in `~/.dotfiles`: t
 2. installs everything in [`packages/pacman.txt`](packages/pacman.txt) and [`packages/aur.txt`](packages/aur.txt);
 3. downloads the wallpaper and applies the ribbed-glass filter;
 4. sets up Oh My Zsh, Powerlevel10k, the zsh plugins, the tmux plugins and AstroNvim;
-5. links the configs with `stow` (files already in the way are moved to `~/.dotfiles-backup-<time>`);
+5. links the configs with `stow` (files already in the way are moved to `~/.dotfiles-backup-<time>`) and adds the Claude Code status line to `~/.claude/settings.json` if you have none;
 6. installs the login screen theme, enables the services and makes zsh your shell.
 
 A laptop screen runs at its native resolution with an automatic scale, and the power menu sizes itself to it. An external screen on `HDMI-A-1` is set to 1920x1080 in `hypr/.config/hypr/hyprland.lua`.

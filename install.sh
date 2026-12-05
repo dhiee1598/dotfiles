@@ -93,6 +93,28 @@ for package in "${configs[@]}"; do
 done
 "$HOME/.tmux/plugins/tpm/bin/install_plugins" || warn "tmux plugins not installed, press Ctrl+S then I inside tmux"
 
+step "Claude Code status line"
+# lets Claude sessions outside the panel feed the usage number on the bar; a status line you already have is kept
+python3 - "$HOME/.claude/settings.json" <<'PY' || warn "could not set the status line in ~/.claude/settings.json"
+import json, os, sys
+path = sys.argv[1]
+settings = {}
+if os.path.exists(path):
+    with open(path) as f:
+        settings = json.load(f)        # a broken file stops here and stays untouched
+if "statusLine" in settings:
+    print("  already set, left as it is")
+else:
+    settings["statusLine"] = {"type": "command", "command": "python3 ~/.config/panels/status.py statusline"}
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    with open(path + ".tmp", "w") as f:
+        json.dump(settings, f, indent=2)
+    if os.path.exists(path):
+        os.chmod(path + ".tmp", os.stat(path).st_mode)
+    os.replace(path + ".tmp", os.path.realpath(path))
+    print("  added")
+PY
+
 step "Login screen (SDDM)"
 sudo mkdir -p /etc/sddm.conf.d /usr/share/sddm/themes
 sudo cp "$repo/sddm/.config/sddm/sddm.conf" /etc/sddm.conf.d/10-dotfiles.conf
