@@ -25,11 +25,26 @@ window#waybar {
 
 .modules-left,
 .modules-center,
-.modules-right {
+#status,
+#actions {
   background: @island;
   border: 1px solid @line;
   border-radius: 999px;
   padding: 0 6px;
+}
+
+/* No border: with nothing playing the music bubble is empty and must vanish completely. */
+#music {
+  background: @island;
+  border-radius: 999px;
+}
+
+#custom-media {
+  margin-right: 6px;
+}
+
+#custom-cava {
+  margin-left: 6px;
 }
 
 tooltip {
@@ -48,7 +63,7 @@ tooltip label {
 #custom-cava,
 #custom-claude,
 #custom-media,
-#custom-spotify,
+#custom-tools,
 #clock,
 #pulseaudio,
 #bluetooth,
@@ -206,7 +221,7 @@ window#waybar.empty #window {
 #battery:hover,
 #custom-update:hover,
 #custom-cleanup:hover,
-#custom-spotify:hover {
+#custom-tools:hover {
   color: @accent;
 }
 

@@ -89,22 +89,28 @@
     "path": "/"
   },
 
-  // Group Hardware
-  "group/hardware": {
+  // Right side: three bubbles
+  "group/music": { "orientation": "inherit", "modules": ["custom/cava", "custom/media"] },
+  "group/status": { "orientation": "inherit", "modules": ["custom/claude", "pulseaudio", "bluetooth", "battery", "network"] },
+  "group/actions": { "orientation": "inherit", "modules": ["group/tools", "custom/exit"] },
+
+  // Hovering the tools icon slides out update and cleanup; clicking it opens "This PC"
+  "group/tools": {
     "orientation": "inherit",
-    "drawer": {
-      "transition-duration": 300,
-      "children-class": "not-memory",
-      "transition-left-to-right": false
-    },
-    "modules": ["disk", "cpu", "memory"]
+    "drawer": { "transition-duration": 300, "transition-left-to-right": false },
+    "modules": ["custom/tools", "custom/cleanup", "custom/update"]
+  },
+  "custom/tools": {
+    "format": "<span size='large' color='#ef2b33'>\uf0ad</span>",
+    "on-click": "~/.config/panels/toggle.sh system",
+    "tooltip-format": "This PC (hover for update and cleanup)"
   },
 
   // Network
   "network": {
-    "format-wifi": "<span size='large' color='#ef2b33'></span>  {signalStrength}%",
-    "format-ethernet": "<span size='large' color='#ef2b33'>󰈀</span>  Wired",
-    "format-disconnected": "<span size='large' color='#ef2b33'>󰤮</span>  Offline",
+    "format-wifi": "<span size='large' color='#ef2b33'></span>",
+    "format-ethernet": "<span size='large' color='#ef2b33'>󰈀</span>",
+    "format-disconnected": "<span size='large' color='#ef2b33'>󰤮</span>",
     "tooltip-format-wifi": " {essid}\nIP: {ipaddr}\nStrength: {signalStrength}%",
     "tooltip-format-ethernet": "󰈀 {ifname}\nIP: {ipaddr}",
     "on-click": "kitty --title nmtui --override background_opacity=1.0 --override background=#0a0a0a --override foreground=#ececec --override color0=#0a0a0a --override color1=#c9c9c9 --override color2=#ef2b33 --override color3=#c9c9c9 --override color4=#8a151a --override color5=#e58fb0 --override color6=#ef2b33 --override color7=#bdbdbd --override color8=#454545 --override color9=#c9c9c9 --override color10=#ef2b33 --override color11=#c9c9c9 --override color12=#ef2b33 --override color13=#ff5a60 --override color14=#ff5a60 --override color15=#ececec -e nmtui"
@@ -141,13 +147,6 @@
     "tooltip": false,
     "escape": false,
     "on-click": "~/.config/panels/toggle.sh media"
-  },
-
-  // Spotify: open it, hide it or bring it back
-  "custom/spotify": {
-    "format": "<span size='large' color='#ef2b33'>\uf1bc</span>",
-    "on-click": "~/.config/panels/spotify.sh",
-    "tooltip-format": "Show or hide Spotify (Super+S)"
   },
 
   // Claude Code usage panel

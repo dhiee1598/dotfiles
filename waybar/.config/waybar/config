@@ -22,16 +22,5 @@
     "clock"
   ],
 
-  "modules-right": [
-    "custom/cava",
-    "custom/media",
-    "custom/spotify",
-    "custom/claude",
-    "pulseaudio",
-    "bluetooth",
-    "battery",
-    "network",
-    "group/hardware",
-    "custom/update", "custom/cleanup", "custom/exit"
-  ]
+  "modules-right": ["group/music", "group/status", "group/actions"]
 }

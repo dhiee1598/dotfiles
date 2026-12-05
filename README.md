@@ -65,10 +65,9 @@ For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en
 | --- | --- |
 | Song and bars | Media controls |
 | Clock | Calendar |
-| Spotify | Open, hide or show Spotify (music keeps playing while hidden) |
 | Robot | Claude panel (right-click closes it) |
 | Speaker | Sound settings |
-| Disk, CPU, memory | "This PC" details |
+| Wrench | "This PC" details; hover it for the two buttons below |
 | Update | Upgrades official and AUR packages (`yay -Syu`) in a terminal |
 | Broom | Cleanup, see below |
 | Power | Power menu |
