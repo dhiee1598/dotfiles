@@ -340,11 +340,12 @@ Item {
             border.color: stage.Window.active ? "#EF2B33" : "#454545"
         }
 
-        // Dragging the top strip moves the window too. Handlers only, so clicks still reach the buttons below.
+        // Dragging the "Claude Code" heading moves the window too. This strip blocks clicks beneath it,
+        // so it must not cover anything clickable: not the icon rail, the file tabs or the model menu.
         Item {
             z: 100
-            x: 70                       // clear of the icon rail, whose first button sits in this strip
-            width: parent.width - x - Math.round(parent.width * 0.25) - 20   // and of the model menu
+            x: 70
+            width: Math.round(parent.width * 0.25) + 16 - x   // to the right edge of the left column
             height: 62
             DragHandler {
                 target: null
