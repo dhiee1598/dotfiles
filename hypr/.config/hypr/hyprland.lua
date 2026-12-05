@@ -26,22 +26,22 @@ end)
 -- Core settings
 hl.config({
 	general = {
-		gaps_in = 5,
-		gaps_out = 14,
+		gaps_in = 6,
+		gaps_out = 16,
 		border_size = 2,
 		col = {
 			active_border = {
-				colors = { "rgb(0891b2)", "rgb(0e7490)", "rgb(155e75)" },
+				colors = { "rgb(ef2b33)", "rgb(c9c9c9)" },
 				angle = 45,
 			},
-			inactive_border = "rgb(08242b)",
+			inactive_border = "rgb(262626)",
 		},
 		layout = "dwindle",
 		resize_on_border = true,
 	},
 
 	decoration = {
-		rounding = 14,
+		rounding = 16,
 		active_opacity = 0.98,
 		inactive_opacity = 0.86,
 		fullscreen_opacity = 1.0,
@@ -123,7 +123,9 @@ local menu = "sleep 0.2;pkill rofi || rofi -show drun -replace"
 
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
-hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd("wlogout"))
+hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd("~/.config/wlogout/power.sh"))
+hl.bind(mainMod .. " + c", hl.dsp.exec_cmd("~/.config/claude-panel/claude-panel.sh")) -- Claude panel: open, hide, show
+hl.bind(mainMod .. " + SHIFT + c", hl.dsp.exec_cmd("~/.config/claude-panel/claude-panel.sh close"))
 hl.bind(mainMod .. " + q", hl.dsp.window.close())
 hl.bind(mainMod .. " + f", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + t", hl.dsp.window.float({ action = "toggle" }))
@@ -183,6 +185,18 @@ local mediaBinds = {
 for _, binding in ipairs(mediaBinds) do
 	hl.bind(binding[1], hl.dsp.exec_cmd(binding[2]))
 end
+
+-- Blur behind the translucent shell surfaces.
+for _, namespace in ipairs({ "waybar", "panel", "rofi", "logout_dialog", "swaync-control-center", "swaync-notification-window" }) do
+	hl.layer_rule({ match = { namespace = namespace }, blur = true, ignore_alpha = 0.3 })
+end
+
+hl.window_rule({ match = { class = "^system-window$" }, float = true, center = true })
+hl.window_rule({ match = { class = "^org\\.pulseaudio\\.pavucontrol$" }, float = true, center = true, size = { 860, 580 } })
+
+hl.window_rule({ match = { class = "^maintenance$" }, float = true, center = true, size = { 900, 560 } })
+-- The Claude panel draws its own rounded frame (red when focused).
+hl.window_rule({ match = { class = "^org\\.quickshell$", title = "^claude-panel$" }, float = true, center = true, border_size = 0, no_shadow = true, rounding = 22 })
 
 -- Preserve the existing named Picture-in-Picture rule. It intentionally only
 -- matches windows that are already floating and pinned.

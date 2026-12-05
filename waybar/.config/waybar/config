@@ -1,7 +1,7 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 36,
+  "height": 40,
   "exclusive": true,
   "passthrough": false,
   "margin-top": 10,
@@ -24,11 +24,13 @@
 
   "modules-right": [
     "custom/cava",
+    "custom/media",
+    "custom/claude",
     "pulseaudio",
     "bluetooth",
     "battery",
     "network",
     "group/hardware",
-    "custom/exit"
+    "custom/update", "custom/cleanup", "custom/exit"
   ]
 }

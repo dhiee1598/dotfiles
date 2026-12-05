@@ -7,18 +7,16 @@
     "sort-by-name": true,
     "format": "{icon}",
     "format-icons": {
-      "1": "1",
-      "2": "2",
-      "3": "3",
-      "4": "4",
-      "5": "5",
-      "6": "6",
-      "7": "7",
-      "8": "8",
-      "9": "9",
-      "10": "10",
-      "default": "",
-      "urgent": ""
+      "1": "一",
+      "2": "二",
+      "3": "三",
+      "4": "四",
+      "5": "五",
+      "6": "六",
+      "7": "七",
+      "8": "八",
+      "9": "九",
+      "10": "十"
     }
   },
 
@@ -39,39 +37,55 @@
     "on-click": "rofi -show drun"
   },
 
+  // Update all packages (pacman and AUR)
+  "custom/update": {
+    "format": "<span size='large' color='#ef2b33'>󰚰</span>",
+    "on-click": "kitty --class maintenance -e ~/.config/panels/maintain.sh update",
+    "tooltip-format": "Update all packages"
+  },
+
+  // Clear caches, old logs, unused packages and the trash
+  "custom/cleanup": {
+    "format": "<span size='large' color='#ef2b33'>󰃢</span>",
+    "on-click": "kitty --class maintenance -e ~/.config/panels/maintain.sh clean",
+    "tooltip-format": "Clean up caches and trash"
+  },
+
   // Exit / Power menu
   "custom/exit": {
     "format": "",
-    "on-click": "wlogout",
+    "on-click": "~/.config/wlogout/power.sh",
     "tooltip-format": "Power Menu"
   },
 
   // Clock
   "clock": {
-    "format": "  {:%I:%M}",
-    "format-alt": "  {:%a, %b %d  •  %I:%M %p}",
+    "on-click": "~/.config/panels/toggle.sh calendar",
+    "format": "{:%a %d %b   %I:%M %p}",
     "timezone": "Asia/Manila",
     "on-click-right": "gnome-calendar",
-    "tooltip-format": "<big>{:%A, %B %d}</big>\n<tt>{calendar}</tt>"
+    "tooltip": false
   },
 
   // CPU
   "cpu": {
-    "format": " {usage}%",
+    "on-click": "~/.config/panels/toggle.sh system",
+    "format": "<span size='large' color='#ef2b33'></span>  {usage}%",
     "tooltip": true
   },
 
   // Memory
   "memory": {
-    "format": "󰍛 {}%",
+    "on-click": "~/.config/panels/toggle.sh system",
+    "format": "<span size='large' color='#ef2b33'>󰍛</span>  {}%",
     "tooltip": true
   },
 
   // Disk
   "disk": {
     "interval": 30,
-    "format": " {percentage_used}%",
-    "on-click": "kitty -e htop",
+    "format": "<span size='large' color='#ef2b33'></span>  {percentage_used}%",
+    "on-click": "~/.config/panels/toggle.sh system",
     "path": "/"
   },
 
@@ -88,12 +102,12 @@
 
   // Network
   "network": {
-    "format-wifi": "  {signalStrength}%",
-    "format-ethernet": "󰈀 Wired",
-    "format-disconnected": "󰤮  Offline",
+    "format-wifi": "<span size='large' color='#ef2b33'></span>  {signalStrength}%",
+    "format-ethernet": "<span size='large' color='#ef2b33'>󰈀</span>  Wired",
+    "format-disconnected": "<span size='large' color='#ef2b33'>󰤮</span>  Offline",
     "tooltip-format-wifi": " {essid}\nIP: {ipaddr}\nStrength: {signalStrength}%",
     "tooltip-format-ethernet": "󰈀 {ifname}\nIP: {ipaddr}",
-    "on-click": "kitty --title nmtui --override background_opacity=1.0 --override background=#031014 --override foreground=#d6faff --override color0=#031014 --override color1=#ff5f6d --override color2=#22d3ee --override color3=#fde68a --override color4=#0891b2 --override color5=#0e7490 --override color6=#22d3ee --override color7=#7aa4ad --override color8=#0d3440 --override color9=#ff5f6d --override color10=#22d3ee --override color11=#fde68a --override color12=#22d3ee --override color13=#67e8f9 --override color14=#67e8f9 --override color15=#d6faff -e nmtui"
+    "on-click": "kitty --title nmtui --override background_opacity=1.0 --override background=#0a0a0a --override foreground=#ececec --override color0=#0a0a0a --override color1=#c9c9c9 --override color2=#ef2b33 --override color3=#c9c9c9 --override color4=#8a151a --override color5=#e58fb0 --override color6=#ef2b33 --override color7=#bdbdbd --override color8=#454545 --override color9=#c9c9c9 --override color10=#ef2b33 --override color11=#c9c9c9 --override color12=#ef2b33 --override color13=#ff5a60 --override color14=#ff5a60 --override color15=#ececec -e nmtui"
   },
 
   // Battery
@@ -103,17 +117,17 @@
       "critical": 15
     },
     "interval": 30,
-    "format": "{icon} {capacity}%",
-    "format-charging": " {capacity}%",
-    "format-plugged": " {capacity}%",
+    "format": "<span size='large' color='#ef2b33'>{icon}</span>  {capacity}%",
+    "format-charging": "<span size='large' color='#ef2b33'></span>  {capacity}%",
+    "format-plugged": "<span size='large' color='#ef2b33'></span>  {capacity}%",
     "format-icons": ["", "", "", "", ""]
   },
 
   // Audio
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": " 0%",
-    "on-click": "pavucontrol",
+    "format": "<span size='large' color='#ef2b33'>{icon}</span>  {volume}%",
+    "format-muted": "<span size='large' color='#ef2b33'></span>  0%",
+    "on-click": "~/.config/panels/sound.sh",
     "format-icons": {
       "default": ["", "", ""]
     }
@@ -125,13 +139,32 @@
     "restart-interval": 1,
     "format": "{}",
     "tooltip": false,
-    "escape": false
+    "escape": false,
+    "on-click": "~/.config/panels/toggle.sh media"
+  },
+
+  // Claude Code usage panel
+  "custom/claude": {
+    "exec": "python3 ~/.config/panels/status.py bar",
+    "interval": 15,
+    "on-click": "~/.config/panels/toggle.sh claude",
+    "on-click-right": "~/.config/claude-panel/claude-panel.sh close",
+    "tooltip-format": "Claude Code panel\nRight-click closes it"
+  },
+
+  // Current song, hidden when no player runs
+  "custom/media": {
+    "exec": "~/.config/waybar/media.sh",
+    "restart-interval": 5,
+    "max-length": 32,
+    "on-click": "~/.config/panels/toggle.sh media",
+    "tooltip-format": "Media panel"
   },
 
   // Bluetooth
   "bluetooth": {
-    "format": "",
-    "format-connected": " {num_connections}",
+    "format": "<span size='large' color='#ef2b33'></span>",
+    "format-connected": "<span size='large' color='#ef2b33'></span>  {num_connections}",
     "format-disabled": "",
     "format-no-controller": "",
     "hide-if-disabled": true,

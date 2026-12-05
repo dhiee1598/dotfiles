@@ -1,0 +1,4 @@
+*
+!.gitignore
+!gtk-4.0/
+!gtk-4.0/*

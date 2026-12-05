@@ -1,0 +1,89 @@
+/* Mono red popups */
+window {
+  background: transparent;
+}
+
+* {
+  font-family: "FiraCode Nerd Font";
+  font-size: 13px;
+}
+
+.panel {
+  background: rgba(10, 10, 10, 0.92);
+  border: 1px solid rgba(236, 236, 236, 0.09);
+  border-radius: 20px;
+  padding: 18px;
+  color: #ececec;
+}
+
+label { color: #ececec; }
+.muted { color: #8c8c8c; font-size: 12px; }
+.accent { color: #ef2b33; }
+.title { font-size: 16px; font-weight: bold; }
+
+.card {
+  background: #151515;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.art {
+  background-color: #151515;
+  background-size: cover;
+  background-position: center;
+  border: 4px solid #ef2b33;
+  border-radius: 999px;
+}
+
+button {
+  background: #151515;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: none;
+  text-shadow: none;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 6px;
+}
+
+button:hover { background: #232323; }
+button:focus { border-color: #ef2b33; }
+button:disabled label { color: #454545; }
+button.on label { color: #ef2b33; }
+button.primary { background: #ef2b33; }
+button.primary label { color: #0a0a0a; font-weight: bold; }
+button.row { border-radius: 12px; padding: 0 10px; }
+
+progressbar trough, scale trough {
+  background: #262626;
+  border: none;
+  border-radius: 999px;
+  min-height: 6px;
+}
+
+progressbar progress, scale highlight {
+  background: #ef2b33;
+  border: none;
+  border-radius: 999px;
+  min-height: 6px;
+}
+
+scale slider {
+  background: #ececec;
+  border: none;
+  box-shadow: none;
+  min-width: 12px;
+  min-height: 12px;
+}
+
+/* Floating windows: Hyprland draws the border and rounding. */
+.panel.app { border: none; border-radius: 0; padding: 16px; }
+label.card { padding: 12px 14px; }
+
+.clock { font-family: "Noto Serif CJK JP"; font-size: 36px; font-weight: bold; }
+calendar { background: #151515; color: #ececec; border: none; border-radius: 16px; padding: 8px; }
+calendar:selected { background: #ef2b33; color: #0a0a0a; border-radius: 8px; }
+calendar.header { background: transparent; border: none; font-weight: bold; }
+calendar.button { color: #ef2b33; background: transparent; }
+calendar.highlight { color: #8c8c8c; }
+calendar:indeterminate { color: #454545; }

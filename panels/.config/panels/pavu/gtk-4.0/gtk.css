@@ -1,0 +1,13 @@
+/* Mono red theme, loaded only by pavucontrol (see sound.sh). */
+window, notebook, notebook > stack, notebook > header { background: #0a0a0a; color: #ececec; }
+notebook > header { border-color: #262626; }
+notebook > header tab:checked { box-shadow: inset 0 -3px #ef2b33; color: #ececec; }
+scale highlight, progressbar progress, levelbar block.filled { background: #ef2b33; border-color: #ef2b33; }
+scale trough, progressbar trough, levelbar trough { background: #232323; border-color: #262626; }
+scale slider { background: #ececec; border-color: #454545; border-radius: 999px; }
+button { background: #151515; color: #ececec; border: 1px solid #262626; border-radius: 999px; box-shadow: none; }
+button:hover { background: #232323; }
+button:checked { background: #ef2b33; color: #0a0a0a; }
+popover > contents { background: #151515; color: #ececec; border: 1px solid #262626; }
+popover row:selected, popover row:hover { background: #232323; }
+*:focus-visible { outline-color: #ef2b33; }
