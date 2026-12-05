@@ -12,9 +12,13 @@ A dark Japanese anime desktop for Arch Linux and Hyprland: black, gray and white
 | --- | --- | --- |
 | ![Terminal](./screenshots/terminal.jpg) | ![Neovim](./screenshots/neovim.jpg) | ![Claude panel](./screenshots/claude.jpg) |
 
-| This PC | Calendar | Cleanup |
-| --- | --- | --- |
-| ![This PC](./screenshots/system.jpg) | ![Calendar](./screenshots/calendar.jpg) | ![Cleanup](./screenshots/cleanup.jpg) |
+| This PC | Calendar |
+| --- | --- |
+| ![This PC](./screenshots/system.jpg) | ![Calendar](./screenshots/calendar.jpg) |
+
+| Network | Cleanup |
+| --- | --- |
+| ![Network](./screenshots/network.jpg) | ![Cleanup](./screenshots/cleanup.jpg) |
 
 ## Install on a fresh Arch Linux
 
