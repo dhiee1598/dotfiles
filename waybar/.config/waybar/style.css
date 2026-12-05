@@ -33,8 +33,9 @@ window#waybar {
   padding: 0 6px;
 }
 
-/* Outline drawn as an inset shadow, not a border: with nothing playing the empty bubble must vanish completely. */
+/* The bubble holds the side padding, so the bars alone or with a title stay centered. */
 #music {
+  padding: 0 10px;
   background: @island;
   border-radius: 999px;
   box-shadow: inset 0 0 0 1px @line;
@@ -174,12 +175,11 @@ window#waybar.empty #window {
   color: #ececec;
 }
 
-/* Equal sides, so the title stays centered when the bars are hidden. */
 #custom-media {
   color: @text;
   margin-left: 0;
   margin-right: 0;
-  padding: 0 14px;
+  padding: 0 4px;
 }
 
 #custom-cava {
@@ -188,7 +188,7 @@ window#waybar.empty #window {
   letter-spacing: 1px;
   margin-left: 0;
   margin-right: 0;
-  padding: 0 2px 0 14px;
+  padding: 0 4px;
 }
 
 /* Icons are red (set in modules.json); values stay bright. */
