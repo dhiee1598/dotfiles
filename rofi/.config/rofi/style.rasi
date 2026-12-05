@@ -1,127 +1,141 @@
 * {
-    bg:             rgba(0, 5, 7, 0.94);
-    panel:          rgba(3, 17, 22, 0.91);
-    panel-hi:       rgba(5, 34, 42, 0.97);
-    border:         rgba(0, 190, 220, 0.18);
-    border-hi:      rgba(0, 190, 220, 0.44);
-    text:           #d9f7fb;
-    muted:          #6f9299;
-    blue:           #00c2df;
-    teal:           #00e5ff;
-    red:            #d93a18;
+    bg:       rgba(10, 10, 10, 0.90);
+    surface:  #151515;
+    line:     rgba(236, 236, 236, 0.09);
+    accent:     #ef2b33;
+    silver:    #c9c9c9;
+    text:     #ececec;
+    muted:    #8c8c8c;
+    ink:      #0a0a0a;
 
-    width:          640px;
-    font:           "FiraCode Nerd Font 13";
-}
-
-element-text,
-element-icon,
-mode-switcher {
-    background-color: inherit;
-    text-color: inherit;
+    font:             "FiraCode Nerd Font 12";
+    background-color: transparent;
+    text-color:       @text;
 }
 
 window {
-    transparency: "real";
-    height: 420px;
-    border: 1px;
-    border-color: @border;
-    border-radius: 18px;
+    transparency:     "real";
+    width:            880px;
+    height:           480px;
+    border:           1px;
+    border-color:     @line;
+    border-radius:    20px;
     background-color: @bg;
 }
 
 mainbox {
-    padding: 14px;
-    spacing: 12px;
-    background-color: transparent;
+    orientation: horizontal;
+    children:    [ "imagebox", "listbox" ];
+}
+
+imagebox {
+    expand:           false;
+    width:            370px;
+    padding:          10px;
+    orientation:      vertical;
+    children:         [ "dummy", "mode-switcher" ];
+    border-radius:    20px 0px 0px 20px;
+    background-image: url("~/.config/backgrounds/anime/wall.jpg", height);
+}
+
+dummy {
+    expand: true;
+}
+
+listbox {
+    orientation: vertical;
+    children:    [ "inputbar", "message", "listview" ];
+    padding:     16px;
+    spacing:     12px;
 }
 
 inputbar {
-    children: [prompt, entry];
-    spacing: 10px;
-    padding: 8px;
-    border: 1px;
-    border-color: @border;
-    border-radius: 14px;
-    background-color: @panel;
-}
-
-prompt {
-    padding: 7px 12px;
-    border-radius: 10px;
-    background-color: @blue;
-    text-color: #000507;
+    expand:           false;
+    children:         [ "entry" ];
+    padding:          12px 18px;
+    border:           1px;
+    border-color:     @accent;
+    border-radius:    999px;
+    background-color: @surface;
 }
 
 entry {
-    padding: 7px 4px;
-    background-color: transparent;
-    text-color: @text;
+    placeholder:       "Search";
     placeholder-color: @muted;
+    cursor:            text;
 }
 
 listview {
-    columns: 2;
-    lines: 5;
-    spacing: 8px;
-    border: 0;
-    background-color: transparent;
+    columns:      1;
+    lines:        7;
+    fixed-height: true;
+    spacing:      4px;
+    scrollbar:    false;
 }
 
 element {
-    padding: 9px;
-    spacing: 10px;
-    border: 1px;
-    border-color: transparent;
-    border-radius: 12px;
+    padding:       9px 12px;
+    spacing:       12px;
+    border-radius: 14px;
+    cursor:        pointer;
+}
+
+element normal.normal, element alternate.normal {
     background-color: transparent;
-    text-color: @muted;
+    text-color:       @text;
+}
+
+element selected.normal, element selected.active, element selected.urgent {
+    background-color: @accent;
+    text-color:       @ink;
+}
+
+element normal.active, element alternate.active {
+    text-color: @accent;
+}
+
+element normal.urgent, element alternate.urgent {
+    text-color: @silver;
 }
 
 element-icon {
-    size: 26px;
+    size:             26px;
+    background-color: transparent;
 }
 
-element selected {
-    border-color: @border-hi;
-    background-color: @panel-hi;
-    text-color: @text;
-}
-
-element selected element-icon {
-    text-color: @teal;
+element-text {
+    vertical-align:   0.5;
+    background-color: transparent;
+    text-color:       inherit;
 }
 
 mode-switcher {
-    spacing: 8px;
-    background-color: transparent;
+    expand:           false;
+    spacing:          2px;
+    padding:          6px;
+    border-radius:    999px;
+    background-color: @bg;
 }
 
 button {
-    padding: 8px 12px;
-    border: 1px;
-    border-color: @border;
-    border-radius: 12px;
-    background-color: @panel;
-    text-color: @muted;
+    padding:          8px 0px;
+    border-radius:    999px;
+    horizontal-align: 0.5;
+    text-color:       @muted;
+    cursor:           pointer;
 }
 
 button selected {
-    border-color: @border-hi;
-    background-color: @panel-hi;
-    text-color: @blue;
+    background-color: @surface;
+    text-color:       @accent;
 }
 
 message {
-    padding: 8px;
-    border: 1px;
-    border-color: rgba(217, 58, 24, 0.40);
-    border-radius: 12px;
-    background-color: rgba(217, 58, 24, 0.14);
+    padding:          10px;
+    border-radius:    14px;
+    background-color: @surface;
 }
 
 textbox {
-    padding: 6px;
-    background-color: transparent;
-    text-color: @red;
+    text-color: @silver;
 }

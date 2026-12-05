@@ -1,5 +1,6 @@
 [general]
-bars = 12
+bars = 10
+framerate = 30
 
 [output]
 method = raw

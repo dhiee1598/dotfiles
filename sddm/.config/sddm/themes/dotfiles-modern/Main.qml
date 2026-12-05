@@ -6,21 +6,23 @@ Rectangle {
     id: root
     width: 1920
     height: 1080
-    color: "#000507"
+    color: config.ink
 
-    property string fontName: config.font || "FiraCode Nerd Font"
-    property string accent: config.accent || "#00c2df"
-    property string accentAlt: config.accentAlt || "#00e5ff"
-    property string textColor: config.text || "#d9f7fb"
-    property string mutedColor: config.muted || "#6f9299"
     property date now: new Date()
-    property int sidePanelWidth: Math.min(root.width - 56, Math.max(520, root.width * 0.34))
-    property int loginCardWidth: Math.min(sidePanelWidth - 96, 390)
-    property int loginCardHeight: Math.min(root.height - 160, 500)
 
     function submitLogin() {
         message.text = ""
         sddm.login(username.text, password.text, session.currentIndex)
+    }
+
+    function kanjiNumber(n) {
+        var d = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
+        return n < 10 ? d[n] : (n < 20 ? "" : d[Math.floor(n / 10)]) + "十" + d[n % 10]
+    }
+
+    function kanjiDate(date) {
+        return kanjiNumber(date.getMonth() + 1) + "月" + kanjiNumber(date.getDate()) + "日　"
+            + "日月火水木金土".charAt(date.getDay()) + "曜日"
     }
 
     Timer {
@@ -32,235 +34,172 @@ Rectangle {
 
     Image {
         anchors.fill: parent
-        source: config.background
+        source: Qt.resolvedUrl(config.background)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        cache: true
     }
 
+    // Dim the wallpaper so text keeps its contrast.
     Rectangle {
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#b0000507" }
-            GradientStop { position: 0.52; color: "#84031116" }
-            GradientStop { position: 1.0; color: "#d0000507" }
-        }
+        color: "#660a0a0a"
     }
 
-    Rectangle {
-        id: sidePanel
-        width: root.sidePanelWidth
-        height: parent.height
-        anchors.right: parent.right
-        color: "#d0000507"
-        border.width: 1
-        border.color: "#3000c2df"
-
-        Rectangle {
-            width: 1
-            height: parent.height
-            anchors.left: parent.left
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#0000c2df" }
-                GradientStop { position: 0.50; color: "#4000c2df" }
-                GradientStop { position: 1.0; color: "#0000c2df" }
-            }
-        }
-    }
-
-    Rectangle {
-        id: loginSurface
-        width: root.loginCardWidth
-        height: root.loginCardHeight
-        radius: 22
-        color: "#d0031116"
-        border.width: 0
+    Text {
         anchors {
-            horizontalCenter: sidePanel.horizontalCenter
+            right: parent.right
+            rightMargin: 180
             verticalCenter: parent.verticalCenter
         }
+        text: root.kanjiDate(root.now).split("").join("\n")
+        color: config.alert
+        font.family: config.serifFont
+        font.pixelSize: 38
+        horizontalAlignment: Text.AlignHCenter
+    }
 
-        Rectangle {
-            width: 88
-            height: 3
-            radius: 2
-            anchors {
-                top: parent.top
-                topMargin: 14
-                horizontalCenter: parent.horizontalCenter
-            }
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: root.accent }
-                GradientStop { position: 1.0; color: root.accentAlt }
-            }
+    component PillField: TextField {
+        id: field
+        Layout.fillWidth: true
+        Layout.preferredHeight: 50
+        color: config.text
+        placeholderTextColor: config.muted
+        selectionColor: config.accent
+        selectedTextColor: config.ink
+        horizontalAlignment: TextInput.AlignHCenter
+        font.family: config.font
+        font.pixelSize: 14
+        background: Rectangle {
+            radius: height / 2
+            color: "#d00a0a0a"
+            border.width: field.activeFocus ? 2 : 1
+            border.color: field.activeFocus ? config.accent : "#33ececec"
+        }
+    }
+
+    component PillButton: Button {
+        id: control
+        property color tint: config.accent
+        property bool filled: false
+        Layout.preferredHeight: 54
+        leftPadding: 20
+        rightPadding: 20
+        font.family: config.font
+        font.pixelSize: 13
+        font.bold: true
+        activeFocusOnTab: true
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
+        contentItem: Text {
+            text: control.text
+            font: control.font
+            color: control.filled ? config.ink : config.text
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle {
+            radius: height / 2
+            color: control.filled ? control.tint : (control.hovered ? "#e0232323" : "#d0151515")
+            border.width: control.activeFocus ? 2 : 1
+            border.color: control.activeFocus ? config.text : (control.hovered ? control.tint : "#33ececec")
         }
     }
 
     ColumnLayout {
-        width: loginSurface.width - 58
-        spacing: 14
-        anchors.centerIn: loginSurface
+        anchors.centerIn: parent
+        width: 340
+        spacing: 12
 
-        ColumnLayout {
+        Label {
             Layout.fillWidth: true
-            spacing: 4
-
-            Label {
-                text: Qt.formatTime(root.now, "hh:mm AP")
-                color: root.textColor
-                font.family: root.fontName
-                font.pixelSize: 40
-                font.bold: true
-                horizontalAlignment: Text.AlignHCenter
-                Layout.fillWidth: true
-            }
-
-            Label {
-                text: Qt.formatDate(root.now, "dddd, MMMM d")
-                color: root.mutedColor
-                font.family: root.fontName
-                font.pixelSize: 14
-                horizontalAlignment: Text.AlignHCenter
-                Layout.fillWidth: true
-            }
+            text: Qt.formatTime(root.now, "hh:mm AP").slice(0, 5)
+            color: config.text
+            font.family: config.serifFont
+            font.pixelSize: 100
+            font.bold: true
+            horizontalAlignment: Text.AlignHCenter
         }
 
-        Rectangle {
+        Label {
             Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: "#3300c2df"
+            Layout.bottomMargin: 8
+            text: Qt.formatDate(root.now, "dddd, MMMM d")
+            color: config.alert
+            font.family: config.font
+            font.pixelSize: 22
+            horizontalAlignment: Text.AlignHCenter
         }
 
-        ColumnLayout {
+        Image {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: 120
+            Layout.preferredHeight: 120
+            Layout.bottomMargin: 8
+            source: Qt.resolvedUrl(config.avatar)
+            sourceSize: Qt.size(240, 240)
+        }
+
+        PillField {
+            id: username
+            text: userModel.lastUser
+            placeholderText: "Username"
+            onAccepted: password.forceActiveFocus()
+            KeyNavigation.tab: password
+        }
+
+        PillField {
+            id: password
+            placeholderText: "Password"
+            echoMode: TextInput.Password
+            onAccepted: root.submitLogin()
+            KeyNavigation.tab: loginButton
+            Component.onCompleted: forceActiveFocus()
+        }
+
+        PillButton {
+            id: loginButton
             Layout.fillWidth: true
-            spacing: 14
+            Layout.preferredHeight: 50
+            text: "ログイン · Log in"
+            filled: true
+            onClicked: root.submitLogin()
+            KeyNavigation.tab: session
+        }
 
-            Label {
-                Layout.fillWidth: true
-                text: "Welcome back"
-                color: root.textColor
-                font.family: root.fontName
-                font.pixelSize: 22
-                font.bold: true
+        Label {
+            id: message
+            Layout.fillWidth: true
+            Layout.preferredHeight: 20
+            color: config.alert
+            font.family: config.font
+            font.pixelSize: 13
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        ComboBox {
+            id: session
+            Layout.fillWidth: true
+            Layout.preferredHeight: 42
+            model: sessionModel
+            textRole: "name"
+            currentIndex: sessionModel.lastIndex
+            font.family: config.font
+            font.pixelSize: 13
+            KeyNavigation.tab: sleepButton
+            indicator: Item {}
+            background: Rectangle {
+                radius: height / 2
+                color: "#d0151515"
+                border.width: session.activeFocus ? 2 : 1
+                border.color: session.activeFocus ? config.accent : "#33ececec"
+            }
+            contentItem: Text {
+                text: session.displayText + "  ▾"
+                color: config.text
+                font: session.font
                 horizontalAlignment: Text.AlignHCenter
-            }
-
-            Label {
-                Layout.fillWidth: true
-                text: "Enter your password"
-                color: root.mutedColor
-                font.family: root.fontName
-                font.pixelSize: 13
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            Item { Layout.preferredHeight: 6 }
-
-            TextField {
-                id: username
-                Layout.fillWidth: true
-                Layout.preferredHeight: 46
-                text: userModel.lastUser
-                placeholderText: "Username"
-                color: root.textColor
-                selectedTextColor: "#000507"
-                selectionColor: root.accent
-                font.family: root.fontName
-                font.pixelSize: 14
-                leftPadding: 16
-                rightPadding: 16
-                background: Rectangle {
-                    radius: 14
-                    color: username.activeFocus ? "#e305222a" : "#c0031116"
-                    border.width: 1
-                    border.color: username.activeFocus ? root.accent : "#3000c2df"
-                }
-                onAccepted: password.forceActiveFocus()
-            }
-
-            TextField {
-                id: password
-                Layout.fillWidth: true
-                Layout.preferredHeight: 46
-                placeholderText: "Password"
-                echoMode: TextInput.Password
-                color: root.textColor
-                selectedTextColor: "#000507"
-                selectionColor: root.accent
-                font.family: root.fontName
-                font.pixelSize: 14
-                leftPadding: 16
-                rightPadding: 16
-                background: Rectangle {
-                    radius: 14
-                    color: password.activeFocus ? "#e305222a" : "#c0031116"
-                    border.width: 1
-                    border.color: password.activeFocus ? root.accent : "#3000c2df"
-                }
-                onAccepted: root.submitLogin()
-                Component.onCompleted: forceActiveFocus()
-            }
-
-            ComboBox {
-                id: session
-                Layout.fillWidth: true
-                Layout.preferredHeight: 44
-                model: sessionModel
-                textRole: "name"
-                currentIndex: sessionModel.lastIndex
-                font.family: root.fontName
-                font.pixelSize: 13
-                background: Rectangle {
-                    radius: 14
-                    color: "#c0031116"
-                    border.width: 1
-                    border.color: "#3000c2df"
-                }
-                contentItem: Text {
-                    text: session.displayText
-                    color: root.textColor
-                    font: session.font
-                    verticalAlignment: Text.AlignVCenter
-                    leftPadding: 16
-                    rightPadding: 38
-                    elide: Text.ElideRight
-                }
-            }
-
-            Label {
-                id: message
-                Layout.fillWidth: true
-                Layout.preferredHeight: 18
-                color: "#d93a18"
-                font.family: root.fontName
-                font.pixelSize: 12
-                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-            }
-
-            Button {
-                id: loginButton
-                Layout.fillWidth: true
-                Layout.preferredHeight: 48
-                text: "Log In"
-                font.family: root.fontName
-                font.pixelSize: 14
-                font.bold: true
-                onClicked: root.submitLogin()
-                contentItem: Text {
-                    text: loginButton.text
-                    color: "#000507"
-                    font: loginButton.font
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    radius: 14
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: root.accent }
-                        GradientStop { position: 1.0; color: root.accentAlt }
-                    }
-                }
             }
         }
     }
@@ -268,79 +207,32 @@ Rectangle {
     RowLayout {
         spacing: 12
         anchors {
-            left: parent.left
-            leftMargin: 28
+            horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
-            bottomMargin: 26
+            bottomMargin: 40
         }
 
-        Button {
+        PillButton {
             id: sleepButton
-            text: "Sleep"
-            Layout.preferredWidth: 88
-            Layout.preferredHeight: 38
-            font.family: root.fontName
-            font.pixelSize: 12
+            text: "スリープ\nSleep"
             onClicked: sddm.suspend()
-            contentItem: Text {
-                text: sleepButton.text
-                color: root.textColor
-                font: sleepButton.font
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-            background: Rectangle {
-                radius: 12
-                color: sleepButton.hovered ? "#df05222a" : "#c0031116"
-                border.width: 1
-                border.color: sleepButton.hovered ? root.accent : "#3000c2df"
-            }
+            KeyNavigation.tab: restartButton
         }
 
-        Button {
+        PillButton {
             id: restartButton
-            text: "Restart"
-            Layout.preferredWidth: 96
-            Layout.preferredHeight: 38
-            font.family: root.fontName
-            font.pixelSize: 12
+            text: "再起動\nRestart"
+            tint: config.alert
             onClicked: sddm.reboot()
-            contentItem: Text {
-                text: restartButton.text
-                color: root.textColor
-                font: restartButton.font
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-            background: Rectangle {
-                radius: 12
-                color: restartButton.hovered ? "#df05222a" : "#c0031116"
-                border.width: 1
-                border.color: restartButton.hovered ? root.accent : "#3000c2df"
-            }
+            KeyNavigation.tab: powerButton
         }
 
-        Button {
+        PillButton {
             id: powerButton
-            text: "Power Off"
-            Layout.preferredWidth: 112
-            Layout.preferredHeight: 38
-            font.family: root.fontName
-            font.pixelSize: 12
+            text: "電源オフ\nPower off"
+            tint: config.alert
             onClicked: sddm.powerOff()
-            contentItem: Text {
-                text: powerButton.text
-                color: root.textColor
-                font: powerButton.font
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-            background: Rectangle {
-                radius: 12
-                color: powerButton.hovered ? "#df05222a" : "#c0031116"
-                border.width: 1
-                border.color: powerButton.hovered ? root.accent : "#3000c2df"
-            }
+            KeyNavigation.tab: username
         }
     }
 
@@ -348,7 +240,7 @@ Rectangle {
         target: sddm
         function onLoginFailed() {
             password.text = ""
-            message.text = "Login failed"
+            message.text = "Login failed. Check the password and try again."
             password.forceActiveFocus()
         }
     }

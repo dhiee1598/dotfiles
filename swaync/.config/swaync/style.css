@@ -1,0 +1,37 @@
+/* Mono red on top of the stock swaync theme. */
+@import url("file:///etc/xdg/swaync/style.css");
+
+:root {
+  --cc-bg: rgba(10, 10, 10, 0.86);
+  --noti-border-color: rgba(236, 236, 236, 0.09);
+  --noti-bg: 21, 21, 21;
+  --noti-bg-alpha: 0.92;
+  --noti-bg-darker: #0a0a0a;
+  --noti-bg-hover: #232323;
+  --noti-bg-focus: rgba(239, 43, 51, 0.14);
+  --noti-close-bg: #232323;
+  --noti-close-bg-hover: #c9c9c9;
+  --text-color: #ececec;
+  --text-color-disabled: #8c8c8c;
+  --bg-selected: #ef2b33;
+  --border-radius: 16px;
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+}
+
+* {
+  font-family: "FiraCode Nerd Font";
+}
+
+.control-center {
+  border: 1px solid var(--noti-border-color);
+  border-radius: 20px;
+}
+
+.notification-row .notification-background .notification.critical {
+  border-color: #c9c9c9;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content {
+  padding: 10px 14px;
+}
