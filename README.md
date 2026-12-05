@@ -38,7 +38,7 @@ Choose **Hyprland** on the login screen. Keep the repository in `~/.dotfiles`: t
 5. links the configs with `stow` (files already in the way are moved to `~/.dotfiles-backup-<time>`);
 6. installs the login screen theme, enables the services and makes zsh your shell.
 
-The monitor is set to 1920x1080 in `hypr/.config/hypr/hyprland.lua`, and the power menu margins in `wlogout/.config/wlogout/power.sh` are sized for it. Change both for another screen.
+A laptop screen runs at its native resolution with an automatic scale, and the power menu sizes itself to it. An external screen on `HDMI-A-1` is set to 1920x1080 in `hypr/.config/hypr/hyprland.lua`.
 
 For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en/setup) and sign in. The `+` next to the Terminal tab asks for a folder and, once you approve it, opens another Claude session in the same panel (up to four).
 
