@@ -6,9 +6,6 @@ bluez-utils
 brightnessctl
 cava
 decibels
-docker
-docker-buildx
-docker-compose
 epiphany
 ffmpeg
 gdm
@@ -66,7 +63,6 @@ hyprshot
 imagemagick
 jq
 kitty
-lazydocker
 lazygit
 libnotify
 libpulse

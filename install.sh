@@ -103,7 +103,7 @@ fi
 
 step "Services"
 sudo systemctl enable --force sddm.service
-for service in NetworkManager bluetooth docker tailscaled; do
+for service in NetworkManager bluetooth tailscaled; do
     sudo systemctl enable "$service.service" || warn "could not enable $service"
 done
 
