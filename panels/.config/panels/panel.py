@@ -73,6 +73,35 @@ def meter(parent, title):
     return update
 
 
+def playerctl(*args):
+    try:
+        result = subprocess.run(PLAYER + list(args), capture_output=True, text=True, timeout=2)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return result.stdout.rstrip("\n") if result.returncode == 0 else ""
+
+
+def fetch_art(url, done):
+    """Download or read cover art into the cache, then call done(path) on the GTK thread."""
+    if not url.startswith(("https://", "http://", "file://")):
+        return
+    path = os.path.join(CACHE_DIR, "art-" + hashlib.sha256(url.encode()).hexdigest()[:16])
+
+    def work():
+        try:
+            if not os.path.exists(path):
+                with urllib.request.urlopen(url, timeout=5) as response:
+                    data = response.read(5_000_000)
+                os.makedirs(CACHE_DIR, mode=0o700, exist_ok=True)
+                with open(path, "wb") as f:
+                    f.write(data)
+            GLib.idle_add(done, path)
+        except (OSError, ValueError):
+            pass
+
+    threading.Thread(target=work, daemon=True).start()
+
+
 def media_panel():
     root = box(18, True)
     art = box(css="art")
