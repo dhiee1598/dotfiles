@@ -18,11 +18,11 @@ Item {
     signal finished()
 
     function start() { if (available) { ended = false; loader.item.start(); } }
-    // a fresh terminal (the old one's program has exited) running a new session
+    // a fresh terminal (the old one's program has exited) running a new session, ready to type in
     function restart() {
         ended = false;
         loader.active = false;
-        Qt.callLater(() => { loader.active = true; Qt.callLater(root.start); });
+        Qt.callLater(() => { loader.active = true; Qt.callLater(() => { root.start(); root.focusTerminal(); }); });
     }
     function sendText(text) { if (available) loader.item.sendText(text); }
     function focusTerminal() { if (available) loader.item.focusTerminal(); }
