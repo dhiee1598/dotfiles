@@ -24,7 +24,7 @@ FloatingWindow {
     color: "transparent"
 
     // closed by the compositor (SUPER + Q): end the session instead of living on with no window
-    onVisibleChanged: if (!visible) { experience.store.stopSession(); win.finished() }
+    onVisibleChanged: if (!visible) { experience.stopSessions(); win.finished() }
 
     PanelSfx { id: sfx }
 

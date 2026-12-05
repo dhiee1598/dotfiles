@@ -40,7 +40,7 @@ Choose **Hyprland** on the login screen. Keep the repository in `~/.dotfiles`: t
 
 The monitor is set to 1920x1080 in `hypr/.config/hypr/hyprland.lua`, and the power menu margins in `wlogout/.config/wlogout/power.sh` are sized for it. Change both for another screen.
 
-For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en/setup) and sign in.
+For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en/setup) and sign in. The `+` next to the Terminal tab asks for a folder and, once you approve it, opens another Claude session in the same panel (up to four).
 
 ## Keys
 

@@ -18,7 +18,7 @@ Item {
     property var launchArgs: Quickshell.env("ANSERIN_CLAUDE_CONTINUE") ? ["--continue"] : []
     property bool active: true              // read files / run lists only while the panel exists
     readonly property string home: Quickshell.env("HOME") || ""
-    readonly property string runDir: (Quickshell.env("ANSERIN_CLAUDE_RUN")
+    property string runDir: (Quickshell.env("ANSERIN_CLAUDE_RUN")
         || ((Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/anserin/claude"))
     // $ANSERIN_DIR (<repo>/src) is set for the shell and the previews; Quickshell may serve QML from its own copy
     readonly property string srcDir: {
@@ -62,7 +62,11 @@ Item {
         path: store.statePath
         blockLoading: true
         printErrors: false
+        // every open session has its own store: follow what another one saved
+        watchChanges: true
+        onFileChanged: reload()
         onLoaded: {
+            store.prefsLoaded = false      // applying must not save again
             try {
                 const d = JSON.parse(text());
                 if (Array.isArray(d.pinnedCommands)) store.pinnedCommands = d.pinnedCommands.filter(c => typeof c === "string");

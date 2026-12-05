@@ -88,6 +88,8 @@ Item {
         exitFlow.start();
     }
 
+    function stopSessions() { studioView.stopAllSessions() }
+
     function enterStudio() {
         if (!inStudio) inStudio = true;
     }
@@ -284,7 +286,7 @@ Item {
     SequentialAnimation {
         id: exitFlow
         NumberAnimation { target: stage; property: "exitP"; from: 0; to: 1; duration: 300; easing.type: Easing.InOutSine }
-        ScriptAction { script: { claudeStore.stopSession(); stage.finished(); } }
+        ScriptAction { script: { stage.stopSessions(); stage.finished(); } }
     }
 
     // Launch / Unfold energy streak (from CornerRevolver on initial open, or from corner dome on unfold -> card center)

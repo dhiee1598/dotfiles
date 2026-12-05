@@ -24,8 +24,11 @@ Item {
     property bool terminalAutoStart: false
     property string statusToast: ""
     property var openTabIds: []
+    // the store of the session tab on screen (store is the first one, which also handles sign-in)
+    readonly property var current: centerEditor.activeStore
+    function stopAllSessions() { centerEditor.stopAllSessions() }
     // tabs follow the store, so a file Claude edits again shows its newest diff
-    readonly property var openTabs: openTabIds.map(id => store.fileById(id)).filter(f => f !== null)
+    readonly property var openTabs: openTabIds.map(id => current.fileById(id)).filter(f => f !== null)
     property string activeTabId: "terminal"
     readonly property var terminal: centerEditor.terminal
 
@@ -54,15 +57,17 @@ Item {
         terminal.focusTerminal();
     }
     function runCommand(cmdName) {
-        const builtin = store.builtinCommands.some(c => c.cmd === cmdName);
+        const builtin = current.builtinCommands.some(c => c.cmd === cmdName);
         typeIntoTerminal(builtin && argCommands.indexOf(cmdName) < 0 ? cmdName : cmdName + " ", builtin && argCommands.indexOf(cmdName) < 0);
     }
     // Claude Code resumes a session only in the folder it ran in: start the terminal again there with --resume
     function resumeSession(sessionObj) {
-        if (!sessionObj || sessionObj.id === store.sessionId || !terminal) return;
+        if (!sessionObj || !terminal) return;
+        const open = centerEditor.sessionNumberOf(sessionObj.id);
+        if (open) { centerEditor.selectSession(open); return; }
         activeTabId = "terminal";
-        store.launchArgs = ["--resume", sessionObj.id];
-        if (sessionObj.cwd) store.cwd = sessionObj.cwd;
+        current.launchArgs = ["--resume", sessionObj.id];
+        if (sessionObj.cwd) current.cwd = sessionObj.cwd;
         terminal.restart();
         terminal.focusTerminal();
     }
@@ -108,9 +113,9 @@ Item {
 
                         Repeater {
                             model: [
-                                { id: "files", glyph: "󰉋", show: studio.store.showEditedFiles || studio.store.showWorkspaceFiles },
+                                { id: "files", glyph: "󰉋", show: studio.current.showEditedFiles || studio.current.showWorkspaceFiles },
                                 { id: "commands", glyph: "❯_", show: true },
-                                { id: "sessions", glyph: "↺", show: studio.store.showSessions },
+                                { id: "sessions", glyph: "↺", show: studio.current.showSessions },
                                 { id: "settings", glyph: "⚙", show: true }
                             ]
                             delegate: Item {
@@ -148,7 +153,7 @@ Item {
 
                                 // Orange badge showing count of files edited by Claude
                                 Rectangle {
-                                    visible: actBtn.modelData.id === "files" && studio.store.showEditedFiles
+                                    visible: actBtn.modelData.id === "files" && studio.current.showEditedFiles
                                     anchors.right: parent.right
                                     anchors.bottom: parent.bottom
                                     anchors.rightMargin: 4
@@ -159,7 +164,7 @@ Item {
                                     color: "#ED313A"
                                     Text {
                                         anchors.centerIn: parent
-                                        text: studio.store.editedFiles.length
+                                        text: studio.current.editedFiles.length
                                         font.family: "FiraCode Nerd Font"
                                         font.pixelSize: 9
                                         font.weight: Font.Bold
@@ -230,7 +235,7 @@ Item {
                         StudioFilesPane {
                             anchors.fill: parent
                             visible: studio.activeSection === "files"
-                            store: studio.store
+                            store: studio.current
                             activeFileId: studio.activeTabId
                             onFileActivated: function(f) { studio.openFileTab(f) }
                         }
@@ -238,22 +243,22 @@ Item {
                         StudioCommandsPane {
                             anchors.fill: parent
                             visible: studio.activeSection === "commands"
-                            store: studio.store
+                            store: studio.current
                             onCommandTriggered: function(c) { studio.runCommand(c) }
                         }
 
                         StudioSessionsPane {
                             anchors.fill: parent
                             visible: studio.activeSection === "sessions"
-                            store: studio.store
-                            activeSessionId: studio.store.sessionId
+                            store: studio.current
+                            openSessionIds: centerEditor.openSessionIds
                             onSessionResumed: function(s) { studio.resumeSession(s) }
                         }
 
                         StudioFunctionsPane {
                             anchors.fill: parent
                             visible: studio.activeSection === "settings"
-                            store: studio.store
+                            store: studio.current
                         }
                     }
                 }
@@ -265,17 +270,13 @@ Item {
             id: centerEditor
             Layout.fillWidth: true
             Layout.fillHeight: true
-            agentRunning: studio.agentRunning
+            agentRunning: studio.current.agentRunning
             cursorActive: studio.cursorActive
             statusToast: studio.statusToast
-            cliVersion: studio.store.cliVersion
-            currentDir: studio.store.shortPath(studio.store.cwd)
-            launchScript: studio.store.launchScript
-            launchArgs: studio.store.launchArgs
-            workDir: studio.store.cwd
+            cliVersion: studio.current.cliVersion
+            currentDir: studio.current.shortPath(studio.current.cwd)
+            mainStore: studio.store
             terminalAutoStart: studio.terminalAutoStart
-            needsAttention: studio.store.needsAttention
-            attentionText: studio.store.attentionText
             openTabs: studio.openTabs
             activeTabId: studio.activeTabId
             onSelectTab: function(id) { studio.activeTabId = id }
@@ -286,26 +287,26 @@ Item {
         StudioRightRail {
             Layout.preferredWidth: Math.round(studio.stageWidth * 0.25)
             Layout.fillHeight: true
-            agentRunning: studio.agentRunning
-            modelOptions: studio.store.modelOptions
-            effortOptions: studio.store.effortOptions
-            modelIndex: studio.store.modelIndex
-            effortIndex: studio.store.effortIndex
-            modelLabel: studio.store.modelName
-            effortLabel: studio.store.effortLevel
-            sessionLimitKnown: studio.store.limitSession !== null
-            weekLimitKnown: studio.store.limitWeek !== null
-            sessionUsedPct: studio.store.limitSession ? studio.store.limitSession.pct : 0
-            sessionResetText: studio.store.limitSession ? studio.store.limitSession.resetText : ""
-            weekUsedPct: studio.store.limitWeek ? studio.store.limitWeek.pct : 0
-            weekResetText: studio.store.limitWeek ? studio.store.limitWeek.resetText : ""
-            contextUsedPct: studio.store.contextUsedPct
+            agentRunning: studio.current.agentRunning
+            modelOptions: studio.current.modelOptions
+            effortOptions: studio.current.effortOptions
+            modelIndex: studio.current.modelIndex
+            effortIndex: studio.current.effortIndex
+            modelLabel: studio.current.modelName
+            effortLabel: studio.current.effortLevel
+            sessionLimitKnown: studio.current.limitSession !== null
+            weekLimitKnown: studio.current.limitWeek !== null
+            sessionUsedPct: studio.current.limitSession ? studio.current.limitSession.pct : 0
+            sessionResetText: studio.current.limitSession ? studio.current.limitSession.resetText : ""
+            weekUsedPct: studio.current.limitWeek ? studio.current.limitWeek.pct : 0
+            weekResetText: studio.current.limitWeek ? studio.current.limitWeek.resetText : ""
+            contextUsedPct: studio.current.contextUsedPct
             contextBufferPct: 0
-            contextSummaryText: studio.store.contextSummaryText
-            contextFreeText: studio.store.contextFreeText
-            checklist: studio.store.checklist
-            onModelPicked: function(idx) { studio.typeIntoTerminal("/model " + studio.store.modelOptions[idx].slug, true) }
-            onEffortPicked: function(idx) { studio.typeIntoTerminal("/effort " + studio.store.effortOptions[idx].slug, true) }
+            contextSummaryText: studio.current.contextSummaryText
+            contextFreeText: studio.current.contextFreeText
+            checklist: studio.current.checklist
+            onModelPicked: function(idx) { studio.typeIntoTerminal("/model " + studio.current.modelOptions[idx].slug, true) }
+            onEffortPicked: function(idx) { studio.typeIntoTerminal("/effort " + studio.current.effortOptions[idx].slug, true) }
         }
     }
 }

@@ -7,7 +7,7 @@ Flickable {
     id: pane
 
     required property var store
-    property string activeSessionId: "s1"
+    property var openSessionIds: []        // conversations running in a tab
     signal sessionResumed(var sessionObj)
 
     contentHeight: col.implicitHeight
@@ -43,7 +43,7 @@ Flickable {
             delegate: Rectangle {
                 id: sRow
                 required property var modelData
-                readonly property bool current: modelData.id === pane.activeSessionId
+                readonly property bool current: pane.openSessionIds.indexOf(modelData.id) >= 0
                 Layout.fillWidth: true
                 Layout.preferredHeight: 56
                 radius: 10
@@ -106,7 +106,7 @@ Flickable {
                         }
                     }
 
-                    // second click within 3 s confirms; the session in use cannot be deleted
+                    // second click within 3 s confirms; a session in use cannot be deleted
                     Rectangle {
                         id: del
                         property bool armed: false

@@ -14,17 +14,76 @@ Rectangle {
     property string cliVersion: ""
     property string currentDir: "~"
     property string statusToast: ""
-    // the real terminal: launch.sh runs the panel's Claude Code session in it
-    property string launchScript: ""
-    property var launchArgs: []
-    property string workDir: ""
+    // the real terminals: launch.sh runs one Claude Code session in each. Session 1 uses mainStore, every further
+    // one gets its own store and run folder, so files, tasks and usage follow the tab on screen.
+    required property var mainStore
     property bool terminalAutoStart: false
-    property bool needsAttention: false
-    property string attentionText: ""
-    readonly property alias terminal: claudeTerm
+    property var activeStore: mainStore
+    property var terminal: null
+    property int activeSession: 1
+    property int lastSession: 1
+    property var openSessionIds: []
+    readonly property int maxSessions: 4        // shortcut: the tab bar has room for about four; scroll it to allow more
+    readonly property bool needsAttention: activeStore.needsAttention
+    readonly property string attentionText: activeStore.attentionText
+
+    // + asks for the folder first; the session starts only after approval
+    function askNewSession() {
+        if (sessionModel.count >= maxSessions) return;
+        selectTab("terminal");
+        newPrompt.recentFolders = Array.from(new Set(activeStore.recentSessions.map(s => s.cwd).filter(c => c))).slice(0, 5);
+        newPrompt.open(activeStore.cwd);
+    }
+    function selectSession(num) {
+        newPrompt.visible = false;
+        activeSession = num;
+        selectTab("terminal");
+        Qt.callLater(() => { if (terminal) terminal.focusTerminal(); });
+    }
+    function newSession(folder) {
+        if (sessionModel.count >= maxSessions) return;
+        lastSession += 1;
+        sessionModel.append({ num: lastSession, folder: folder });
+        selectSession(lastSession);
+    }
+    function closeSession(num) {
+        for (let i = 1; i < sessionModel.count; i++) {
+            if (sessionModel.get(i).num !== num) continue;
+            sessionPanes.itemAt(i).session.stopSession();
+            if (activeSession === num) selectSession(sessionModel.get(i - 1).num);
+            sessionModel.remove(i);
+            refreshSessionIds();
+            return;
+        }
+    }
+    // the tab already running this conversation, or 0
+    function sessionNumberOf(id) {
+        for (let i = 0; i < sessionPanes.count; i++) {
+            const pane = sessionPanes.itemAt(i);
+            if (pane && pane.session && pane.session.sessionId === id) return pane.num;
+        }
+        return 0;
+    }
+    function refreshSessionIds() {
+        const ids = [];
+        for (let i = 0; i < sessionPanes.count; i++) {
+            const pane = sessionPanes.itemAt(i);
+            if (pane && pane.session && pane.session.sessionId !== "") ids.push(pane.session.sessionId);
+        }
+        openSessionIds = ids;
+    }
+    function stopAllSessions() {
+        for (let i = 0; i < sessionPanes.count; i++) sessionPanes.itemAt(i).session.stopSession();
+    }
+
+    ListModel {
+        id: sessionModel
+        ListElement { num: 1; folder: "" }
+    }
     property var openTabs: []          // array of file objects from StudioMockData
     property string activeTabId: "terminal" // "terminal" | <file.id>
 
+    onActiveTabIdChanged: if (activeTabId !== "terminal") newPrompt.visible = false
     signal selectTab(string tabId)
     signal closeTab(string tabId)
 
@@ -86,51 +145,115 @@ Rectangle {
                 anchors.rightMargin: 10
                 spacing: 4
 
-                // Pinned Terminal Tab
+                // One tab per Claude session; the first is always there
+                Repeater {
+                    model: sessionModel
+                    delegate: Rectangle {
+                        id: sTab
+                        required property int num
+                        required property int index
+                        readonly property bool selected: center.activeTabId === "terminal" && center.activeSession === num
+                        readonly property var session: sessionPanes.count > index && sessionPanes.itemAt(index)
+                            ? sessionPanes.itemAt(index).session : null
+                        readonly property bool busy: session !== null && session.agentRunning
+                        Layout.preferredWidth: sRow.implicitWidth + 22
+                        Layout.fillHeight: true
+                        color: selected ? "#0C0C0C" : (sTabMa.containsMouse ? "#15FFFFFF" : "transparent")
+
+                        Rectangle {
+                            visible: sTab.selected
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            height: 2
+                            color: "#ED313A"
+                        }
+
+                        MouseArea {
+                            id: sTabMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: center.selectSession(sTab.num)
+                        }
+
+                        Row {
+                            id: sRow
+                            anchors.centerIn: parent
+                            spacing: 6
+                            Text {
+                                // a dot: this session waits for an answer, even while another tab is shown
+                                text: sTab.session && sTab.session.needsAttention ? "●" : "❯_"
+                                font.family: "FiraCode Nerd Font"
+                                font.pixelSize: 11
+                                font.weight: Font.Bold
+                                color: sTab.selected || (sTab.session && sTab.session.needsAttention) ? "#ED313A" : "#8E8E8E"
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                text: (sTab.num === 1 ? "Terminal" : "Claude " + sTab.num) + (sTab.busy ? " …" : "")
+                                font.family: "FiraCode Nerd Font"
+                                font.pixelSize: 12
+                                font.weight: sTab.selected ? Font.DemiBold : Font.Medium
+                                color: sTab.selected ? "#FAFAFA" : "#B5B5B5"
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Rectangle {
+                                id: sClose
+                                // a working session asks for a second click
+                                property bool armed: false
+                                visible: sTab.num !== 1
+                                width: armed ? 38 : 16
+                                height: 16
+                                radius: 8
+                                color: armed ? "#ED313A" : (sCloseMa.containsMouse ? "#32FFFFFF" : "transparent")
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: sClose.armed ? "Sure?" : "✕"
+                                    font.family: "FiraCode Nerd Font"
+                                    font.pixelSize: 9
+                                    color: sClose.armed ? "#151515" : (sCloseMa.containsMouse ? "#FAFAFA" : "#8E8E8E")
+                                }
+                                Timer { interval: 3000; running: sClose.armed; onTriggered: sClose.armed = false }
+                                MouseArea {
+                                    id: sCloseMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (sTab.busy && !sClose.armed) sClose.armed = true;
+                                        else center.closeSession(sTab.num);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // New Claude session, in a folder the user picks and approves
                 Rectangle {
-                    id: termTab
-                    readonly property bool selected: center.activeTabId === "terminal"
-                    Layout.preferredWidth: termRow.implicitWidth + 24
-                    Layout.fillHeight: true
-                    color: selected ? "#0C0C0C" : (termTabMa.containsMouse ? "#15FFFFFF" : "transparent")
-
-                    Rectangle {
-                        visible: termTab.selected
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        height: 2
-                        color: "#ED313A"
-                    }
-
-                    Row {
-                        id: termRow
+                    visible: sessionModel.count < center.maxSessions && center.terminalAutoStart
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 24
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: 8
+                    color: plusMa.containsMouse ? "#34ED313A" : "#12FFFFFF"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "New Claude session"
+                    Text {
                         anchors.centerIn: parent
-                        spacing: 7
-                        Text {
-                            text: "❯_"
-                            font.family: "FiraCode Nerd Font"
-                            font.pixelSize: 11
-                            font.weight: Font.Bold
-                            color: termTab.selected ? "#ED313A" : "#8E8E8E"
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        Text {
-                            text: "Terminal"
-                            font.family: "FiraCode Nerd Font"
-                            font.pixelSize: 12
-                            font.weight: termTab.selected ? Font.DemiBold : Font.Medium
-                            color: termTab.selected ? "#FAFAFA" : "#B5B5B5"
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
+                        text: "+"
+                        font.family: "FiraCode Nerd Font"
+                        font.pixelSize: 15
+                        color: plusMa.containsMouse ? "#FF626A" : "#C9C9C9"
                     }
-
                     MouseArea {
-                        id: termTabMa
+                        id: plusMa
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: { center.selectTab("terminal"); claudeTerm.focusTerminal(); }
+                        onClicked: center.askNewSession()
                     }
                 }
 
@@ -218,23 +341,65 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
+            NewSessionPrompt {
+                id: newPrompt
+                z: 60
+                anchors.fill: parent
+                onApproved: function(folder) { center.newSession(folder) }
+                onCancelled: if (center.terminal) center.terminal.focusTerminal()
+            }
+
             // VIEW 1: the real terminal (kept alive while a file tab is shown, so the session never stops)
             Item {
                 anchors.fill: parent
                 visible: center.activeFile === null
 
-                ClaudeTerminal {
-                    id: claudeTerm
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 8
-                    anchors.topMargin: 10
-                    anchors.bottomMargin: center.needsAttention ? 58 : 10
-                    program: "bash"
-                    args: [center.launchScript].concat(center.launchArgs)
-                    workDir: center.workDir
-                    colorScheme: "AnserinClaude"
-                    autoStart: center.terminalAutoStart
+                Repeater {
+                    id: sessionPanes
+                    model: sessionModel
+                    onItemRemoved: center.refreshSessionIds()
+                    delegate: Item {
+                        id: pane
+                        required property int num
+                        required property string folder
+                        readonly property var session: num === 1 ? center.mainStore : ownStore.item
+                        readonly property bool shown: center.activeSession === num
+                        anchors.fill: parent
+                        visible: shown          // hidden terminals keep running
+
+                        Loader {
+                            id: ownStore
+                            active: pane.num !== 1
+                            sourceComponent: ClaudeStore {
+                                runDir: center.mainStore.runDir + "/tab-" + pane.num
+                                cwd: pane.folder
+                                launchArgs: []
+                            }
+                        }
+                        Connections {
+                            target: pane.session
+                            function onSessionIdChanged() { center.refreshSessionIds() }
+                        }
+                        Binding { target: center; property: "activeStore"; value: pane.session
+                                  when: pane.shown && pane.session !== null; restoreMode: Binding.RestoreNone }
+                        Binding { target: center; property: "terminal"; value: term
+                                  when: pane.shown; restoreMode: Binding.RestoreNone }
+
+                        ClaudeTerminal {
+                            id: term
+                            anchors.fill: parent
+                            anchors.leftMargin: 14
+                            anchors.rightMargin: 8
+                            anchors.topMargin: 10
+                            anchors.bottomMargin: center.needsAttention ? 58 : 10
+                            program: "env"
+                            args: pane.session ? ["ANSERIN_CLAUDE_RUN=" + pane.session.runDir, "bash", pane.session.launchScript]
+                                .concat(pane.session.launchArgs) : []
+                            workDir: pane.session ? pane.session.cwd : ""
+                            colorScheme: "AnserinClaude"
+                            autoStart: center.terminalAutoStart && pane.session !== null
+                        }
+                    }
                 }
 
                 // Claude is waiting for an answer (a permission prompt, a question): point at the terminal
@@ -273,7 +438,7 @@ Rectangle {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: claudeTerm.focusTerminal()
+                        onClicked: if (center.terminal) center.terminal.focusTerminal()
                     }
                 }
             }
