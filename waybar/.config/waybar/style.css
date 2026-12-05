@@ -33,18 +33,11 @@ window#waybar {
   padding: 0 6px;
 }
 
-/* No border: with nothing playing the music bubble is empty and must vanish completely. */
+/* Outline drawn as an inset shadow, not a border: with nothing playing the empty bubble must vanish completely. */
 #music {
   background: @island;
   border-radius: 999px;
-}
-
-#custom-media {
-  margin-right: 6px;
-}
-
-#custom-cava {
-  margin-left: 6px;
+  box-shadow: inset 0 0 0 1px @line;
 }
 
 tooltip {
@@ -181,16 +174,21 @@ window#waybar.empty #window {
   color: #ececec;
 }
 
+/* Equal sides, so the title stays centered when the bars are hidden. */
 #custom-media {
   color: @text;
-  padding-left: 0;
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0 14px;
 }
 
 #custom-cava {
   color: @accent;
   font-size: 11px;
   letter-spacing: 1px;
-  padding: 0 2px;
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0 2px 0 14px;
 }
 
 /* Icons are red (set in modules.json); values stay bright. */
