@@ -1,0 +1,6 @@
+# AUR packages, installed with yay.
+anydesk-bin
+bibata-cursor-theme
+brave-bin
+neofetch
+wlogout
