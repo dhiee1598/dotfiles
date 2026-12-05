@@ -143,6 +143,13 @@
     "on-click": "~/.config/panels/toggle.sh media"
   },
 
+  // Spotify: open it, hide it or bring it back
+  "custom/spotify": {
+    "format": "<span size='large' color='#ef2b33'>\uf1bc</span>",
+    "on-click": "~/.config/panels/spotify.sh",
+    "tooltip-format": "Show or hide Spotify (Super+S)"
+  },
+
   // Claude Code usage panel
   "custom/claude": {
     "exec": "python3 ~/.config/panels/status.py bar",

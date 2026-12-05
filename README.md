@@ -50,6 +50,7 @@ For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en
 | `Super` + `Space` | Application launcher |
 | `Super` + `C` | Open or hide the Claude panel |
 | `Super` + `Shift` + `C` | Close the Claude panel |
+| `Super` + `S` | Open, hide or show Spotify |
 | `Super` + `Q` | Close the window |
 | `Super` + `F` / `T` | Fullscreen / float |
 | `Super` + left or right drag | Move or resize a window |
@@ -64,6 +65,7 @@ For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en
 | --- | --- |
 | Song and bars | Media controls |
 | Clock | Calendar |
+| Spotify | Open, hide or show Spotify (music keeps playing while hidden) |
 | Robot | Claude panel (right-click closes it) |
 | Speaker | Sound settings |
 | Disk, CPU, memory | "This PC" details |

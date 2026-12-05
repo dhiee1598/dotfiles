@@ -53,6 +53,9 @@ button.on label { color: #ef2b33; }
 button.primary { background: #ef2b33; }
 button.primary label { color: #0a0a0a; font-weight: bold; }
 button.row { border-radius: 12px; padding: 0 10px; }
+button.link { background: transparent; padding: 0 6px; margin-left: -8px; }
+button.link label, button.link:disabled label { color: #ef2b33; }
+button.link:hover { background: #232323; }
 
 progressbar trough, scale trough {
   background: #262626;

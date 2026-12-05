@@ -113,7 +113,14 @@ def media_panel():
 
     side = box(8)
     side.set_size_request(380, -1)
-    player, title, artist = label(css="accent"), label(css="title"), label(css="muted")
+
+    def open_spotify():
+        subprocess.Popen([os.path.join(HERE, "spotify.sh")], start_new_session=True)
+        Gtk.main_quit()     # the popup would cover the window
+
+    player = button("", open_spotify, "Show or hide Spotify", "link")
+    player.set_halign(Gtk.Align.START)
+    title, artist = label(css="title"), label(css="muted")
     for child in (player, title, artist):
         side.add(child)
 
@@ -190,7 +197,9 @@ def media_panel():
         if not playing:
             fields = ["", "", "Nothing is playing", "Start Spotify or a video", "", "", "", ""]
         name, state, song, by, length, position, url, level = fields
-        player.set_text(name.capitalize())
+        # browsers have no window to open from here; with nothing playing the button starts Spotify
+        player.set_label(f"{name.capitalize()}  \uf08e" if name == "spotify" else name.capitalize() or "Open Spotify  \uf08e")
+        player.set_sensitive(name in ("", "spotify"))
         title.set_text(song)
         artist.set_text(by)
         length, position = number(length) / 1e6, number(position) / 1e6
@@ -217,6 +226,7 @@ def media_panel():
 
     refresh()
     GLib.timeout_add_seconds(1, refresh)
+    GLib.idle_add(play.grab_focus)     # keyboard starts on play, not on the Spotify link above
     return root
 
 

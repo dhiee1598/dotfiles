@@ -48,6 +48,7 @@ tooltip label {
 #custom-cava,
 #custom-claude,
 #custom-media,
+#custom-spotify,
 #clock,
 #pulseaudio,
 #bluetooth,
@@ -204,7 +205,8 @@ window#waybar.empty #window {
 #bluetooth:hover,
 #battery:hover,
 #custom-update:hover,
-#custom-cleanup:hover {
+#custom-cleanup:hover,
+#custom-spotify:hover {
   color: @accent;
 }
 

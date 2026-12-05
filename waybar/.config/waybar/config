@@ -25,6 +25,7 @@
   "modules-right": [
     "custom/cava",
     "custom/media",
+    "custom/spotify",
     "custom/claude",
     "pulseaudio",
     "bluetooth",

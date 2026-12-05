@@ -126,6 +126,7 @@ hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + F4", hl.dsp.exec_cmd("~/.config/wlogout/power.sh"))
 hl.bind(mainMod .. " + c", hl.dsp.exec_cmd("~/.config/claude-panel/claude-panel.sh")) -- Claude panel: open, hide, show
 hl.bind(mainMod .. " + SHIFT + c", hl.dsp.exec_cmd("~/.config/claude-panel/claude-panel.sh close"))
+hl.bind(mainMod .. " + s", hl.dsp.exec_cmd("~/.config/panels/spotify.sh")) -- Spotify: open, hide, show
 hl.bind(mainMod .. " + q", hl.dsp.window.close())
 hl.bind(mainMod .. " + f", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + t", hl.dsp.window.float({ action = "toggle" }))
@@ -194,6 +195,7 @@ end
 hl.window_rule({ match = { class = "^system-window$" }, float = true, center = true })
 hl.window_rule({ match = { class = "^org\\.pulseaudio\\.pavucontrol$" }, float = true, center = true, size = { 860, 580 } })
 
+hl.window_rule({ match = { class = "^[Ss]potify$" }, float = true, center = true, size = { "monitor_w*0.65", "monitor_h*0.75" } })
 hl.window_rule({ match = { class = "^maintenance$" }, float = true, center = true, size = { 900, 560 } })
 -- The Claude panel draws its own rounded frame (red when focused).
 hl.window_rule({ match = { class = "^org\\.quickshell$", title = "^claude-panel$" }, float = true, center = true, border_size = 0, no_shadow = true, rounding = 22 })
