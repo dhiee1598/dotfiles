@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Waybar popups and windows: `panel.py media|calendar|system`. Esc closes."""
+"""Waybar popups and windows: `panel.py media|calendar|system|network`. Esc closes."""
 import datetime
 import hashlib
 import os
@@ -16,6 +16,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
 from gi.repository import Gdk, GLib, Gtk, GtkLayerShell, Pango
 
+import net
 import status
 import sysinfo
 
@@ -230,6 +231,200 @@ def media_panel():
     return root
 
 
+def network_panel():
+    root = box(10)
+    root.set_size_request(380, -1)
+
+    header = box(8, True)
+    header.pack_start(label("Network", "title"), True, True, 0)
+    wifi_label, switch = label("Wi-Fi", "muted"), Gtk.Switch(valign=Gtk.Align.CENTER)
+    switch.get_accessible().set_name("Wi-Fi")
+    header.pack_end(switch, False, False, 0)
+    header.pack_end(wifi_label, False, False, 0)
+    root.add(header)
+
+    card = box(4, css="card")
+    link, address, traffic = label(), label(css="muted"), label(css="muted")
+    for child in (link, address, traffic):
+        card.add(child)
+    root.add(card)
+
+    rows = box(4)
+    scroll = Gtk.ScrolledWindow()
+    scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    scroll.add(rows)
+    root.add(scroll)
+
+    ask = box(6)
+    question = label(css="muted")
+    entry = Gtk.Entry(visibility=False, input_purpose=Gtk.InputPurpose.PASSWORD)
+    entry.get_accessible().set_name("Wi-Fi password")
+    answers = box(8, True)
+    ask.add(question)
+    ask.add(entry)
+    ask.add(answers)
+    root.add(ask)
+
+    message = label(css="muted")
+    message.set_line_wrap(True)
+    message.set_ellipsize(Pango.EllipsizeMode.NONE)
+    message.connect("notify::label", lambda *_: message.set_visible(bool(message.get_text())))   # no empty line
+    root.add(message)
+
+    footer = box(8, True)
+    root.add(footer)
+
+    state = {"shown": None, "busy": False, "reading": False, "target": None, "switching": False,
+             "net": sysinfo.network(), "time": time.monotonic()}
+
+    def background(work, done):
+        threading.Thread(target=lambda: GLib.idle_add(done, work()), daemon=True).start()
+
+    def act(text, work):
+        if state["busy"]:
+            return
+        state["busy"] = True
+        message.set_text(text)
+        rows.set_sensitive(False)
+
+        def done(result):
+            state["busy"], state["shown"] = False, None
+            rows.set_sensitive(True)
+            message.set_text("" if result[0] else result[1])
+            refresh()
+
+        background(work, done)
+
+    def advanced():
+        subprocess.Popen(["nm-connection-editor"], start_new_session=True)
+        Gtk.main_quit()
+
+    def shrink():
+        root.get_toplevel().resize(1, 1)     # a layer window grows by itself but does not shrink
+
+    def hide_question():
+        state["target"] = None
+        entry.set_text("")
+        ask.hide()
+        shrink()
+
+    def submit():
+        name, password = state["target"], entry.get_text()
+        if name and password:
+            hide_question()
+            act(f"Connecting to {name}\u2026", lambda: net.connect(name, password))
+
+    def ask_password(name):
+        state["target"] = name
+        question.set_text(f"Password for {name}")
+        ask.show()
+        entry.grab_focus()
+
+    def pick(point):
+        name = point["name"]
+        hide_question()
+        if "802.1X" in point["security"]:
+            advanced()
+        elif point["security"] in ("", "--"):
+            act(f"Connecting to {name}\u2026", lambda: net.connect(name))
+        else:
+            def done(known):
+                if not known:
+                    ask_password(name)
+                    return
+                # a saved network connects at once; ask only if that fails
+                def attempt():
+                    result = net.connect(name)
+                    if not result[0]:
+                        GLib.idle_add(ask_password, name)
+                    return result
+                act(f"Connecting to {name}\u2026", attempt)
+            background(lambda: name in net.saved(), done)
+
+    entry.connect("activate", lambda _: submit())
+    answers.pack_end(button("Connect", submit, css="primary"), False, False, 0)
+    answers.pack_end(button("Cancel", hide_question), False, False, 0)
+
+    rescan = button("Rescan", lambda: act("Looking for networks\u2026",
+                                          lambda: net.nmcli("device", "wifi", "rescan")), css="row")
+    footer.pack_start(rescan, False, False, 0)
+    footer.pack_end(button("Advanced", advanced, css="row"), False, False, 0)
+
+    def toggled(widget, _):
+        if not state["switching"]:
+            on = "on" if widget.get_active() else "off"
+            act(f"Turning Wi-Fi {on}\u2026", lambda: net.nmcli("radio", "wifi", on))
+
+    switch.connect("notify::active", toggled)
+
+    def fill(data):
+        for child in rows.get_children():
+            child.destroy()
+        if not data["wifi"]:
+            rows.add(label("No Wi-Fi adapter on this computer", "muted"))
+        elif not data["enabled"]:
+            rows.add(label("Wi-Fi is off", "muted"))
+        elif not data["points"]:
+            rows.add(label("No networks found yet", "muted"))
+        for point in data["points"]:
+            row = box(8, True)
+            bars = "\u2582\u2584\u2586\u2588"[:1 + min(point["signal"] // 25, 3)]
+            row.pack_start(label(point["name"], "accent" if point["used"] else None), True, True, 0)
+            action = label("Connected", "muted") if point["used"] else button(
+                "Connect", lambda p=point: pick(p), f"Connect to {point['name']}", "row")
+            row.pack_end(action, False, False, 0)
+            row.pack_end(label("\uf023" if point["security"] not in ("", "--") else "", "muted"), False, False, 0)
+            row.pack_end(label(bars, "accent"), False, False, 0)
+            rows.add(row)
+        if data["wifi"]:
+            for device in data["devices"]:
+                if device["type"] == "wifi" and device["state"] == "connected":
+                    rows.add(button("Disconnect Wi-Fi", lambda d=device["device"]: act(
+                        "Disconnecting\u2026", lambda: net.nmcli("device", "disconnect", d)), css="row"))
+        rows.show_all()
+        # as tall as the list, scrolling past 300 px
+        scroll.set_min_content_height(min(rows.get_preferred_height()[1], 300))
+        shrink()
+
+    def show(data):
+        state["reading"] = False
+        for widget in (switch, wifi_label, rescan):
+            widget.set_visible(data["wifi"])
+        state["switching"] = True
+        switch.set_active(data["enabled"])
+        state["switching"] = False
+        active = [d for d in data["devices"] if d["state"] == "connected"]
+        kinds = {"ethernet": "Wired", "wifi": "Wi-Fi"}
+        link.set_text("\n".join(f"\u25cf {kinds[d['type']]}  {d['connection']}" for d in active) or "Not connected")
+        if data != state["shown"] and not state["busy"]:
+            state["shown"] = data
+            fill(data)
+
+    def refresh():
+        interface, ip, received, sent = sysinfo.network()
+        now, before = time.monotonic(), state["net"]
+        seconds = max(now - state["time"], 0.1)
+        address.set_text(f"{interface}   {ip or 'no address'}" if interface else "")
+        if interface and interface == before[0]:
+            traffic.set_text(f"Down {sysinfo.size(max(received - before[2], 0) / seconds)}/s    "
+                             f"Up {sysinfo.size(max(sent - before[3], 0) / seconds)}/s")
+        if seconds >= 1:
+            state["net"], state["time"] = (interface, ip, received, sent), now
+        if not state["reading"]:
+            state["reading"] = True
+            background(net.snapshot, show)
+        return True
+
+    def first_show():
+        ask.hide()
+        message.hide()
+        refresh()
+
+    GLib.idle_add(first_show)       # after show_all(), which would reveal the password box
+    GLib.timeout_add_seconds(3, refresh)
+    return root
+
+
 def calendar_panel():
     root = box(10)
     root.set_size_request(340, -1)
@@ -397,7 +592,7 @@ def main(kind):
         GtkLayerShell.set_namespace(window, "panel")
         GtkLayerShell.set_layer(window, GtkLayerShell.Layer.TOP)
         edges = [(GtkLayerShell.Edge.TOP, 8)]
-        if kind == "media":
+        if kind in ("media", "network"):
             edges.append((GtkLayerShell.Edge.RIGHT, 16))  # the calendar stays centered under the clock
         for edge, margin in edges:
             GtkLayerShell.set_anchor(window, edge, True)
@@ -418,7 +613,8 @@ def main(kind):
         frame.get_style_context().add_class("app")
         frame.pack_start(system_window(), True, True, 0)
     else:
-        frame.add(media_panel() if kind == "media" else calendar_panel())
+        popups = {"media": media_panel, "calendar": calendar_panel, "network": network_panel}
+        frame.add(popups[kind]())
     window.connect("key-press-event",
                    lambda _, e: Gtk.main_quit() if e.keyval == Gdk.KEY_Escape else False)
     window.connect("destroy", Gtk.main_quit)
@@ -427,6 +623,6 @@ def main(kind):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in ("media", "calendar", "system"):
-        sys.exit("usage: panel.py media|calendar|system")
+    if len(sys.argv) != 2 or sys.argv[1] not in ("media", "calendar", "system", "network"):
+        sys.exit("usage: panel.py media|calendar|system|network")
     main(sys.argv[1])

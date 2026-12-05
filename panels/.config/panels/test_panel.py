@@ -7,4 +7,5 @@ import panel
 
 panel.media_panel()
 panel.calendar_panel()
+panel.network_panel()
 print("ok")

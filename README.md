@@ -67,6 +67,7 @@ For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en
 | Clock | Calendar |
 | Robot | Claude panel (right-click closes it) |
 | Speaker | Sound settings |
+| Network | Connection details, Wi-Fi list and the full editor |
 | Wrench | "This PC" details; hover it for the two buttons below |
 | Update | Upgrades official and AUR packages (`yay -Syu`) in a terminal |
 | Broom | Cleanup, see below |
@@ -88,7 +89,7 @@ Close your browser and Spotify first. Without the package cache you cannot downg
 | --- | --- |
 | `hypr` | Hyprland (Lua), hyprlock, hyprpaper, hypridle |
 | `waybar`, `rofi`, `wlogout`, `swaync` | Bar, launcher, power menu, notifications |
-| `panels` | Calendar, media, "This PC", sound theme, update and cleanup |
+| `panels` | Calendar, media, network, "This PC", sound theme, update and cleanup |
 | `claude-panel` | Claude panel, adapted from [Anserin](https://github.com/lukpednoi/Anserin) (AGPL-3.0, see its folder) |
 | `kitty`, `tmux`, `nvim`, `zsh`, `neofetch` | Terminal and editor |
 | `sddm`, `gtk-3.0`, `gtk-4.0`, `xdg-desktop-portal`, `cava`, `backgrounds` | Login screen, toolkit themes, visualizer, wallpapers |

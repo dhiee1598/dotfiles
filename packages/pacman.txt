@@ -78,6 +78,7 @@ nautilus
 neovim
 networkmanager
 network-manager-applet
+nm-connection-editor
 noto-fonts-cjk
 nvme-cli
 orca

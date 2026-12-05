@@ -79,6 +79,23 @@ scale slider {
   min-height: 12px;
 }
 
+switch { background: #262626; border: none; border-radius: 999px; }
+switch:checked { background: #ef2b33; }
+switch slider { background: #ececec; border: none; border-radius: 999px; box-shadow: none; min-width: 18px; min-height: 18px; }
+switch image { color: transparent; }
+
+entry {
+  background: #151515;
+  color: #ececec;
+  caret-color: #ef2b33;
+  border: 2px solid #454545;
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 6px 10px;
+}
+
+entry:focus { border-color: #ef2b33; }
+
 /* Floating windows: Hyprland draws the border and rounding. */
 .panel.app { border: none; border-radius: 0; padding: 16px; }
 label.card { padding: 12px 14px; }

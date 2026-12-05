@@ -113,7 +113,7 @@
     "format-disconnected": "<span size='large' color='#ef2b33'>󰤮</span>",
     "tooltip-format-wifi": " {essid}\nIP: {ipaddr}\nStrength: {signalStrength}%",
     "tooltip-format-ethernet": "󰈀 {ifname}\nIP: {ipaddr}",
-    "on-click": "kitty --title nmtui --override background_opacity=1.0 --override background=#0a0a0a --override foreground=#ececec --override color0=#0a0a0a --override color1=#c9c9c9 --override color2=#ef2b33 --override color3=#c9c9c9 --override color4=#8a151a --override color5=#e58fb0 --override color6=#ef2b33 --override color7=#bdbdbd --override color8=#454545 --override color9=#c9c9c9 --override color10=#ef2b33 --override color11=#c9c9c9 --override color12=#ef2b33 --override color13=#ff5a60 --override color14=#ff5a60 --override color15=#ececec -e nmtui"
+    "on-click": "~/.config/panels/toggle.sh network"
   },
 
   // Battery
