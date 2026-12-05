@@ -46,6 +46,16 @@ A laptop screen runs at its native resolution with an automatic scale, and the p
 
 For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en/setup) and sign in. The `+` next to the Terminal tab asks for a folder and, once you approve it, opens another Claude session in the same panel (up to four).
 
+### Claude Code skills and plugins (optional)
+
+After installing Claude Code and signing in, run:
+
+```bash
+~/.dotfiles/claude-setup.sh
+```
+
+It downloads the skills listed in `claude/skills.txt` from their GitHub repositories at fixed commits, installs the superpowers, ponytail and i-have-adhd plugins (latest versions) and copies `claude/CLAUDE.md` to `~/.claude/`. Skills and a `CLAUDE.md` you already have are kept. Hooks, sign-in, history and memory are not copied.
+
 ## Keys
 
 | Keys | Action |
