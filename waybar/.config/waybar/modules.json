@@ -143,6 +143,7 @@
   "custom/cava": {
     "exec": "~/.config/waybar/cava.sh",
     "restart-interval": 1,
+    "on-click": "~/.config/panels/toggle.sh media",
     "format": "{}",
     "tooltip": false,
     "escape": false,
