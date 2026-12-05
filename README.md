@@ -1,99 +1,125 @@
 # My Dotfiles
 
-Welcome to my dotfiles! This provides an overview of the packages I use, configurations, and installation steps for my setup.
+A dark Japanese anime desktop for Arch Linux and Hyprland: black, gray and white with a red accent.
 
----
+![Desktop](./screenshots/desktop.jpg)
 
-### Preview Gallery
+| Application launcher | Power menu | Login screen (SDDM) |
+| --- | --- | --- |
+| ![Launcher](./screenshots/launcher.jpg) | ![Power menu](./screenshots/power.jpg) | ![Login screen](./screenshots/login.jpg) |
 
-A full showcase of my Hyprland setup and tools:
+| Terminal | Neovim in tmux | Claude panel |
+| --- | --- | --- |
+| ![Terminal](./screenshots/terminal.jpg) | ![Neovim](./screenshots/neovim.jpg) | ![Claude panel](./screenshots/claude.jpg) |
 
-| Desktop                                                  | Hyprlock                                        | Application Launcher                                                  |
-| -------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
-| ![Desktop](./screenshots/2026-04-25-230814_hyprshot.png) | ![Hyprlock](./screenshots/hyprlock-preview.png) | ![Application Launcher](./screenshots/2026-04-25-230943_hyprshot.png) |
+| This PC | Calendar | Cleanup |
+| --- | --- | --- |
+| ![This PC](./screenshots/system.jpg) | ![Calendar](./screenshots/calendar.jpg) | ![Cleanup](./screenshots/cleanup.jpg) |
 
-| Power Options                                                  | Terminal                                                  | AstroNvim                                                  |
-| -------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
-| ![Power Options](./screenshots/2026-04-25-230926_hyprshot.png) | ![Terminal](./screenshots/2026-04-25-230832_hyprshot.png) | ![AstroNvim](./screenshots/2026-04-25-230838_hyprshot.png) |
+## Install on a fresh Arch Linux
 
-### Packages
-
-### Installed via `pacman`:
-
-- `ttf-firacode-nerd`: Nerd Fonts with Fira Code.
-- `ttf-font-awesome`: Font Awesome icons.
-- `neovim`: Text editor.
-- `kitty`: Terminal emulator.
-- `waybar`: Status bar for Wayland.
-- `papirus-icon-theme`: Icon theme.
-- `git`: Version control.
-- `rofi`: Application launcher.
-- `pavucontrol`: Audio control.
-- `zsh`: Shell.
-- `stow`: Dotfile manager.
-- `wl-clipboard`: Clipboard utilities for Wayland.
-- `lazygit` Simple terminal UI for git commands.
-- `ripgrep` Command-line tool for searching text within files.
-- `tmux` Terminal multiplexer.
-- `bluez`: Bluetooth protocol stack.
-- `bluez-utils`: Bluetooth command-line utilities.
-- `blueman`: Bluetooth manager used by Waybar.
-- `xdg-desktop-portal-hyprland`: Hyprland support for desktop portals.
-- `hyprland`: Wayland compositor.
-- `hyprpaper`: Wallpaper manager for Hyprland.
-- `hyprlock`: Lock screen.
-- `hypridle`: Idle management for Hyprland.
-- `sddm`: Display manager.
-- `qt5-declarative`: Qt Quick runtime required by the SDDM greeter.
-- `qt5-quickcontrols2`: Qt Quick Controls runtime required by the SDDM theme.
-- `swaync`: Notification center for Wayland.
-- `brightnessctl`: Brightness control utility.
-- `dbeaver`: Universal database management tool.
-- `cava`: Display real-time sound waves
-
-### Installed via `yay` (AUR):
-
-- `bibata-cursor-theme`: Cursor theme.
-- `wlogout`: Logout menu for Wayland.
-- `brave-bin`: Web Browser.
-- `hyprshot`: Screenshot tool for Hyprland.
-- `neofetch`: System information tool.
-- `swayosd`: On-screen display for volume and brightness.
-
----
-
-## Installation Steps
-
-### Installing `yay`
+Start from a working Arch install (for example from `archinstall`) with a normal user that can use `sudo`, network access, and your graphics drivers.
 
 ```bash
-git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si
+sudo pacman -S --needed git
+git clone https://github.com/dhiee1598/dotfiles.git ~/.dotfiles
+~/.dotfiles/install.sh
+reboot
 ```
 
-### Installing `Tmux Plugin Manager`
+Choose **Hyprland** on the login screen. Keep the repository in `~/.dotfiles`: the configs are links into it.
+
+`install.sh` asks before installing and can be run again. It:
+
+1. updates the system and installs `yay`;
+2. installs everything in [`packages/pacman.txt`](packages/pacman.txt) and [`packages/aur.txt`](packages/aur.txt);
+3. downloads the wallpaper and applies the ribbed-glass filter;
+4. sets up Oh My Zsh, Powerlevel10k, the zsh plugins, the tmux plugins and AstroNvim;
+5. links the configs with `stow` (files already in the way are moved to `~/.dotfiles-backup-<time>`);
+6. installs the login screen theme, enables the services and makes zsh your shell.
+
+The monitor is set to 1920x1080 in `hypr/.config/hypr/hyprland.lua`, and the power menu margins in `wlogout/.config/wlogout/power.sh` are sized for it. Change both for another screen.
+
+For the Claude panel, also [install Claude Code](https://code.claude.com/docs/en/setup) and sign in.
+
+## Keys
+
+| Keys | Action |
+| --- | --- |
+| `Super` + `Enter` | Terminal |
+| `Super` + `Space` | Application launcher |
+| `Super` + `C` | Open or hide the Claude panel |
+| `Super` + `Shift` + `C` | Close the Claude panel |
+| `Super` + `Q` | Close the window |
+| `Super` + `F` / `T` | Fullscreen / float |
+| `Super` + left or right drag | Move or resize a window |
+| `Super` + `1`..`0` | Switch workspace (add `Shift` to move the window) |
+| `Super` + `F4` | Power menu |
+| `Print` / `Shift` + `Print` | Screenshot of the screen / a region |
+| `Ctrl` + `S` | tmux prefix |
+
+## Waybar buttons
+
+| Button | Click |
+| --- | --- |
+| Song and bars | Media controls |
+| Clock | Calendar |
+| Robot | Claude panel (right-click closes it) |
+| Speaker | Sound settings |
+| Disk, CPU, memory | "This PC" details |
+| Update | Upgrades official and AUR packages (`yay -Syu`) in a terminal |
+| Broom | Cleanup, see below |
+| Power | Power menu |
+
+### Cleanup
+
+The broom opens a terminal, shows how much space is used, and asks before deleting:
+
+- the pacman package cache, everything in `~/.cache` (including yay builds) and system logs older than two weeks;
+- packages nothing depends on any more (pacman asks again);
+- the trash (asked separately, cannot be undone).
+
+Close your browser and Spotify first. Without the package cache you cannot downgrade a package offline.
+
+## What is in here
+
+| Folder | Contents |
+| --- | --- |
+| `hypr` | Hyprland (Lua), hyprlock, hyprpaper, hypridle |
+| `waybar`, `rofi`, `wlogout`, `swaync` | Bar, launcher, power menu, notifications |
+| `panels` | Calendar, media, "This PC", sound theme, update and cleanup |
+| `claude-panel` | Claude panel, adapted from [Anserin](https://github.com/lukpednoi/Anserin) (AGPL-3.0, see its folder) |
+| `kitty`, `tmux`, `nvim`, `zsh`, `neofetch` | Terminal and editor |
+| `sddm`, `gtk-3.0`, `gtk-4.0`, `xdg-desktop-portal`, `cava`, `backgrounds` | Login screen, toolkit themes, visualizer, wallpapers |
+| `packages` | Package lists used by `install.sh` |
+
+`zsh/.zshrc` and `zsh/.p10k.zsh` are copied to your home folder instead of linked, so private additions stay out of git.
+
+To refresh the package lists after installing something new, add its name to `packages/pacman.txt` or `packages/aur.txt`.
+
+## After changing things
+
+Run the install script again, or only relink one folder:
 
 ```bash
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+cd ~/.dotfiles && stow -R waybar
 ```
 
-### Enabling Bluetooth
+The login screen theme is a copy, so run `install.sh` again (or copy `sddm/.config/sddm/themes/dotfiles-modern` and the wallpaper to `/usr/share/sddm/themes/`) after changing it. Preview it with:
 
 ```bash
-sudo systemctl enable --now bluetooth
+sddm-greeter --test-mode --theme /usr/share/sddm/themes/dotfiles-modern
 ```
 
-### Setting up CAVA for Waybar
+## Wallpaper
 
-If the CAVA module does not show in Waybar after a fresh install, set CAVA to use the speaker/output monitor instead of the microphone.
+`manga-dark.png` from [0xbbuddha/Nought](https://github.com/0xbbuddha/Nought) (MIT), upscaled to 3840x2160 with a ribbed-glass filter. The art is not stored in this repository; `install.sh` downloads it. If that fails, save any image as `~/.config/backgrounds/anime/wall.jpg` and a round 400px picture as `avatar.png` next to it.
 
-Find the default output sink and available monitor sources:
+Optional: put a GIF of about 120px at `~/.config/panels/mascot.gif` for the media popup.
 
-```bash
-pactl get-default-sink
-pactl list short sources
-```
+## Troubleshooting
 
-Edit `~/.config/cava/waybar` and add an input block that points to the matching `.monitor` source:
+**The music bars do not move.** Point CAVA at your speaker's monitor. Find it with `pactl list short sources`, then add to `~/.config/cava/waybar`:
 
 ```ini
 [input]
@@ -101,104 +127,6 @@ method = pulse
 source = alsa_output.YOUR_OUTPUT.monitor
 ```
 
-Example:
+**tmux looks unstyled or plugins are missing.** Press `Ctrl` + `S`, then `I`.
 
-```ini
-[input]
-method = pulse
-source = alsa_output.pci-0000_00_1f.3.analog-stereo.monitor
-```
-
-Restart Waybar after changing the source.
-
-### Install `Oh My Zsh`
-
-```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-```
-
-### Installing `powerlevel10k`
-
-```bash
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
-```
-
-### Installing `AstroNvim`
-
-```bash
-git clone --depth 1 https://github.com/AstroNvim/template ~/.config/nvim
-rm -rf ~/.config/nvim/.git
-nvim
-```
-
-### Setting up `SDDM`
-
-Copy the SDDM config into the system config directory. Run this again after changing the dotfiles SDDM config, because SDDM reads `/etc/sddm.conf.d/10-dotfiles.conf` at boot:
-
-```bash
-sudo mkdir -p /etc/sddm.conf.d
-sudo cp ~/.config/sddm/sddm.conf /etc/sddm.conf.d/10-dotfiles.conf
-```
-
-Install the custom SDDM theme where the real SDDM service can read it. Run these again after changing the theme:
-
-```bash
-sudo mkdir -p /usr/share/sddm/themes
-sudo cp -r ~/.config/sddm/themes/dotfiles-modern /usr/share/sddm/themes/
-sudo cp ~/.config/backgrounds/login.png /usr/share/sddm/themes/dotfiles-modern/login.png
-```
-
-Verify that the system config points to the system theme directory:
-
-```bash
-grep -n "Current\|ThemeDir" /etc/sddm.conf.d/10-dotfiles.conf
-```
-
-Expected output:
-
-```ini
-Current=dotfiles-modern
-ThemeDir=/usr/share/sddm/themes
-```
-
-Preview the theme before rebooting:
-
-```bash
-sddm-greeter --test-mode --theme /usr/share/sddm/themes/dotfiles-modern
-```
-
----
-
-## Zsh Plugins
-
-### `zsh-autosuggestions`
-
-```bash
-git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-```
-
-### `zsh-syntax-highlighting`
-
-```bash
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-```
-
-### `you-should-use`
-
-```bash
-git clone https://github.com/MichaelAquilina/zsh-you-should-use.git $ZSH_CUSTOM/plugins/you-should-use
-```
-
-Edit your `.zshrc` file:
-
-- Add the following line to the very top of the file: `neofetch`.
-- Add all those plugins to the `plugins` array.
-- Find the line that sets `ZSH_THEME` and change its value to: `powerlevel10k/powerlevel10k`.
-
-If Tmux Plugins not loading type these command
-
-```bash
-cd ~/.tmux/plugins/tpm/scripts && ./install_plugins.sh
-```
-
----
+**The Claude panel crashes after a Qt update.** Rebuild or update `quickshell`.
